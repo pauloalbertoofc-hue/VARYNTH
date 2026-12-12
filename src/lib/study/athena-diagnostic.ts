@@ -1,12 +1,13 @@
+import {studyStorageKey} from "./account-storage";
 import {getSession} from "next-auth/react";
 import {buildWeeklyPlan,type Session,type Subject} from "./weekly-plan";
 
 export async function studyDiagnostic():Promise<string>{
  const session=await getSession();
  const user=session?.user as {id?:string;email?:string}|undefined;
- const identity=user?.id||user?.email;
- if(!identity)return "Entre na sua conta para consultar seu planejamento acadêmico.";
- const raw=localStorage.getItem("varynth:study:plan:v1:"+encodeURIComponent(identity));
+ const key=studyStorageKey(user,"plan");
+ if(!key)return "Entre na sua conta para consultar seu planejamento acadêmico.";
+ const raw=localStorage.getItem(key);
  if(!raw)return "Ainda não encontrei um cronograma salvo. Abra o Study, gere seu plano e salve o progresso.";
  const p=JSON.parse(raw);
  if(!Array.isArray(p.subjects)||p.subjects.length>30||!p.subjects.every((s:Subject)=>s&&typeof s.name==="string"&&s.name.length<=100&&[1,2,3].includes(s.weight))||!Array.isArray(p.minutes)||![15,25,30,45,60,90].includes(p.duration))throw Error("invalid plan");
