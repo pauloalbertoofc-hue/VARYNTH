@@ -39,7 +39,7 @@ export default function StudyOnboarding() {
   },[]);
   if(!ready)return <p role="status">Carregando perfil acadêmico…</p>;
   return <div className="space-y-5">
-    {notice && <p role="status" className="text-sm text-slate-300">{notice}</p>
+    {notice && <p role="status" className="text-sm text-slate-300">{notice}</p>}
     {editing ? <form className="space-y-4 rounded-2xl border border-violet-500/20 bg-[#15182a] p-5" onSubmit={e=>{
       e.preventDefault();
       const names = [...new Set(subjects.split("\n").map(s=>s.trim()).filter(Boolean))];
