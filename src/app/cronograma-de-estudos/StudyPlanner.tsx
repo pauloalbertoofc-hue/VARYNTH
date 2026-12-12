@@ -33,9 +33,9 @@ export default function StudyPlanner() {
           <select aria-label={"Prioridade da disciplina "+(i+1)} className={field} value={subject.weight} onChange={e=>{setPlan(null);setSubjects(old=>old.map((s,j)=>j===i?{...s,weight:Number(e.target.value)}:s));}}>
             <option value={1}>Baixa</option><option value={2}>Normal</option><option value={3}>Alta</option>
           </select>
-          <button type="button" disabled={subjects.length===1} className="rounded-lg border border-white/20 px-3 disabled:opacity-40" onClick={()=>{setPlan(null);setSubjects(old=>old.filter((_,j)=>j!==i));}}>Remover</button>
+          <button type="button" disabled={subjects.length===1} className="min-h-11 rounded-lg border border-white/20 px-3 disabled:opacity-40" onClick={()=>{setPlan(null);setSubjects(old=>old.filter((_,j)=>j!==i));}}>Remover</button>
         </div>)}
-        <button type="button" disabled={subjects.length>=30} className="text-violet-300 disabled:opacity-40" onClick={()=>{setPlan(null);setSubjects(old=>[...old,{name:"",weight:2}]);}}>+ Adicionar disciplina</button>
+        <button type="button" disabled={subjects.length>=30} className="min-h-11 text-violet-300 disabled:opacity-40" onClick={()=>{setPlan(null);setSubjects(old=>[...old,{name:"",weight:2}]);}}>+ Adicionar disciplina</button>
       </fieldset>
       <fieldset>
         <legend className="mb-3 text-xl font-bold">2. Minutos líquidos disponíveis por dia</legend>
