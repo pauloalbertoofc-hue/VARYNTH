@@ -16,7 +16,14 @@ export default function ReviewDeck(){
  const [busy,setBusy]=useState(false);
  const [now,setNow]=useState(()=>Date.now());
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[]);
+ const [search,setSearch]=useState("");
+ const [discipline,setDiscipline]=useState("");
+ const [status,setStatus]=useState("all");
+ const subjects=[...new Set(cards.map(c=>c.subject))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+ const normalize=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const visible=cards.filter(c=>(!discipline||c.subject===discipline)&&(status==="all"||(status==="due"?c.due<=now:c.due>now))&&normalize(c.subject+" "+c.question+" "+c.answer).includes(normalize(search.trim())));
  const queue=dueCards(cards,now);
+ const nextDue=cards.filter(c=>c.due>now).reduce((n,c)=>Math.min(n,c.due),Infinity);
  const current=queue[0];
  async function rate(rating:ReviewRating){
   if(!current||busy||revealed!==current.id)return;
@@ -34,7 +41,7 @@ export default function ReviewDeck(){
  <label className="block">Resposta<textarea className={field} required maxLength={4000} value={answer} onChange={e=>setAnswer(e.target.value)}/></label>
  <button className="min-h-11 rounded-lg bg-violet-600 px-4" type="submit">{editing?"Salvar edição":"Criar cartão"}</button>
  {editing&&<button type="button" onClick={()=>{setEditing(null);setQuestion("");setAnswer("");}}>Cancelar edição</button>}
- </form><p>{cards.length} cartões</p>
- {cards.map(c=><article key={c.id} className="break-words rounded-lg border border-white/10 p-3"><p className="text-violet-300">{c.subject}</p><p>{c.question}</p><button type="button" className="min-h-11 px-3" onClick={()=>{setEditing(c.id);setSubject(c.subject);setQuestion(c.question);setAnswer(c.answer);}}>Editar</button><button type="button" className="min-h-11 px-3" onClick={()=>{if(!busy&&window.confirm("Excluir este cartão?"))void persist(cards.filter(x=>x.id!==c.id));}}>Excluir</button></article>)}</>}
+ </form><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[["Cartões",cards.length],["Disciplinas",subjects.length],["Disponíveis",queue.length],["Agendados",cards.length-queue.length]].map(([label,value])=><div key={label} className="rounded-lg border border-white/10 p-3"><p className="text-sm">{label}</p><p className="text-xl font-bold">{value}</p></div>)}</div>{Number.isFinite(nextDue)&&<p>Próxima revisão agendada: {new Date(nextDue).toLocaleString("pt-BR")}</p>}<label className="block">Pesquisar cartões<input className={field} value={search} onChange={e=>setSearch(e.target.value)}/></label><label className="block">Filtrar disciplina<select className={field} value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">Todas</option>{subjects.map(s=><option key={s}>{s}</option>)}</select></label><label className="block">Situação<select className={field} value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Todos</option><option value="due">Disponíveis</option><option value="scheduled">Agendados</option></select></label><p>{visible.length} de {cards.length} cartões</p>{!visible.length&&<p>Nenhum cartão encontrado.</p>}
+ {visible.map(c=><article key={c.id} className="break-words rounded-lg border border-white/10 p-3"><p className="text-violet-300">{c.subject}</p><p>{c.question}</p><p className="text-sm text-slate-300">{c.due<=now?"Disponível para revisão":"Próxima revisão: "+new Date(c.due).toLocaleString("pt-BR")}</p><button type="button" className="min-h-11 px-3" onClick={()=>{setEditing(c.id);setSubject(c.subject);setQuestion(c.question);setAnswer(c.answer);}}>Editar</button><button type="button" className="min-h-11 px-3" onClick={()=>{if(!busy&&window.confirm("Excluir este cartão?"))void persist(cards.filter(x=>x.id!==c.id));}}>Excluir</button></article>)}</>}
  </section>;
 }
