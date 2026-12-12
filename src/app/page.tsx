@@ -3,10 +3,11 @@ import Link from "next/link";
 import { VARYNTH_PUBLIC_ORIGIN } from "@/lib/config/platform";
 
 export const metadata: Metadata = {
-  title: "VARYNTH | Cronograma de estudos gratuito",
+  title: "VARYNTH | Organização de estudos e produtividade",
   description: "Crie um cronograma semanal de estudos gratuito, com disciplinas, prioridades e tempo disponível. Sem cadastro, com exportação TXT.",
   alternates: { canonical: VARYNTH_PUBLIC_ORIGIN + "/" },
-  openGraph: { title: "VARYNTH | Estudos, projetos e oportunidades", description: "Planeje, organize e avance.", url: VARYNTH_PUBLIC_ORIGIN + "/", type: "website" },
+  openGraph: { title: "VARYNTH | Organização de estudos e produtividade", description: "Organize sua rotina e experimente o gerador gratuito de cronogramas.", url: VARYNTH_PUBLIC_ORIGIN + "/", type: "website", locale: "pt_BR", siteName: "VARYNTH" },
+  twitter: { card: "summary", title: "VARYNTH | Organização de estudos e produtividade", description: "Organize sua rotina e experimente o gerador gratuito de cronogramas." },
 };
 
 const features = [
