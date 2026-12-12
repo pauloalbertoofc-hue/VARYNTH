@@ -85,3 +85,21 @@ test("desktop commercial layout and mobile touch targets",async({page})=>{
   expect(bounds?.height??0,name).toBeGreaterThanOrEqual(44);
  }
 });
+
+test("compact planner works across narrow mobile widths", async ({page})=>{
+ for(const width of [320,360,390,430]){
+  await page.setViewportSize({width,height:844});
+  await page.goto("/cronograma-de-estudos");
+  await page.getByRole("textbox",{name:"Disciplina 1",exact:true}).fill("Direito Constitucional");
+  await page.getByRole("button",{name:"120 min seg–sex",exact:true}).click();
+  await page.getByRole("button",{name:"Gerar cronograma",exact:true}).click();
+  await expect(page.getByText("Total: 10h 0min por semana.",{exact:false})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Seu cronograma semanal"})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),String(width)).toBe(true);
+  for(const name of ["Gerar cronograma","Baixar cronograma (.txt)","Remover"]){
+   const bounds=await page.getByRole("button",{name,exact:true}).first().boundingBox();
+   expect(bounds?.height??0,name).toBeGreaterThanOrEqual(44);
+  }
+  await page.screenshot({path:"test-results/commercial-mobile-"+width+".png",fullPage:true});
+ }
+});
