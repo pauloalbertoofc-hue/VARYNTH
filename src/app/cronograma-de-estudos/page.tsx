@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VARYNTH_PUBLIC_ORIGIN } from "@/lib/config/platform";
+import CommercialTracking from "./CommercialTracking";
 import StudyPlanner from "./StudyPlanner";
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function StudySchedulePage() {
         <h1 className="mt-3 text-3xl font-black sm:text-5xl">Gerador de cronograma de estudos</h1>
         <p className="mt-4 max-w-2xl text-slate-300">Distribua suas disciplinas pela semana de acordo com seu tempo disponível. Gratuito, sem cadastro e sem enviar seus dados a um servidor.</p>
       </section>
+      <CommercialTracking />
       <StudyPlanner />
       <section className="mt-12 border-t border-white/10 py-8">
         <h2 className="text-2xl font-bold">Como montar seu cronograma?</h2>
