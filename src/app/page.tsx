@@ -35,7 +35,7 @@ export default function Home() {
             <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-6xl">Sua vida. Seu conhecimento. <span className="text-violet-300">Seu próximo nível.</span></h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">Organize seus estudos, desenvolva projetos e acompanhe oportunidades em um único ambiente.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/dashboard" className="rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white hover:bg-violet-500">Acessar VARYNTH</Link>
+              <Link href="/cronograma-de-estudos" className="rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white hover:bg-violet-500">Criar cronograma grátis</Link>
               <a href="#recursos" className="rounded-xl border border-white/20 px-6 py-3 font-semibold">Conhecer recursos</a>
             </div>
           </div>
