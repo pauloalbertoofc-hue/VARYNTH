@@ -4,7 +4,7 @@ import { isClientApiPath, isClientPath, isClientRole } from "@/lib/auth/client-a
 import { isMusicBlobCallbackRequest } from "@/lib/auth/music-blob-callback";
 export async function proxy(request: NextRequest) {
   // The product homepage and installation guide are public entry points.
-  if (request.nextUrl.pathname === "/" || request.nextUrl.pathname === "/manifest.json" || request.nextUrl.pathname === "/api/app-icon" || request.nextUrl.pathname.startsWith("/download")) return NextResponse.next();
+  if (request.nextUrl.pathname === "/" || request.nextUrl.pathname === "/cronograma-de-estudos" || request.nextUrl.pathname === "/robots.txt" || request.nextUrl.pathname === "/sitemap.xml" || request.nextUrl.pathname === "/manifest.json" || request.nextUrl.pathname === "/api/app-icon" || request.nextUrl.pathname.startsWith("/download")) return NextResponse.next();
   // Vercel Blob callbacks are authenticated by the route's signature verifier, not a browser session.
   if (isMusicBlobCallbackRequest(request.method, request.nextUrl.pathname, request.headers.get("x-vercel-signature"))) return NextResponse.next();
   // A ativação é explícita para que um deploy não bloqueie a plataforma antes
