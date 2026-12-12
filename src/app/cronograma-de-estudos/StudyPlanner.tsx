@@ -2,6 +2,7 @@
 import { useState } from "react";
 import {weekKey,recordWeek,readHistory,type WeekSnapshot} from "@/lib/study/progress-history";
 import StudyHistory from "@/app/study/StudyHistory";
+import AdaptiveGoal from "@/app/study/AdaptiveGoal";
 import StudyProgress from "@/app/study/StudyProgress";
 import ChronosSession from "@/app/study/ChronosSession";
 import RecoveryPreview from "@/app/study/RecoveryPreview";
@@ -78,6 +79,7 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
           {days.map((day,i)=><label key={day} className="space-y-1 text-sm"><span>{day}</span><input className={field} type="number" min={0} max={720} step={5} value={minutes[i]} onChange={e=>{setPlan(null);setMinutes(old=>old.map((m,j)=>j===i?Math.max(0,Math.min(720,Number(e.target.value)||0)):m));}}/></label>)}
         </div>
       </fieldset>
+      {storageKey && !plan && <AdaptiveGoal storageKey={storageKey} minutes={minutes} onApply={setMinutes}/>}
       <label className="block space-y-2"><span className="text-xl font-bold">3. Duração de cada sessão</span><select className={field} value={duration} onChange={e=>{setPlan(null);setDuration(Number(e.target.value));}}>{[15,25,30,45,60,90].map(n=><option key={n} value={n}>{n} minutos</option>)}</select></label>
       <button className="rounded-xl bg-violet-600 px-6 py-3 font-bold hover:bg-violet-500" type="submit">Gerar cronograma</button>
       {error&&<p role="alert" className="text-red-300">{error}</p>}
