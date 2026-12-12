@@ -1,3 +1,5 @@
+import {readHistory,weekKey} from "./progress-history";
+import {historyInsights} from "./history-insights";
 import {studyStorageKey} from "./account-storage";
 import {getSession} from "next-auth/react";
 import {buildWeeklyPlan,type Session,type Subject} from "./weekly-plan";
@@ -20,6 +22,8 @@ export async function studyDiagnostic():Promise<string>{
  let count=0,finished=0,total=0,studied=0;
  const pending=new Map<string,number>();
  plan.forEach((day,i)=>day.forEach((s,j)=>{count++;total+=s.minutes;if(done.has(i+":"+j)){finished++;studied+=s.minutes;}else pending.set(s.name,(pending.get(s.name)||0)+s.minutes);}));
+ let historical="Histórico indisponível.";
+ try{historical=historyInsights(readHistory(localStorage.getItem(key+":history")),weekKey(new Date()));}catch{/* Preserve current diagnosis if history is invalid. */}
  const lines=[...pending.entries()].sort((a,b)=>b[1]-a[1]).map(([name,min])=>name+": "+min+" min");
- return "Diagnóstico acadêmico local — último cronograma salvo.\n\nSessões concluídas: "+finished+"/"+count+".\nTempo concluído: "+studied+"/"+total+" min.\nTempo pendente: "+(total-studied)+" min.\n\n"+(lines.length?"Pendências por disciplina:\n"+lines.join("\n")+"\n\nAbra o Study e use Reorganizar sessões pendentes para distribuir a carga conforme seu tempo livre.":"Todas as sessões foram concluídas.")+"\n\nNão alterei seu cronograma nem consultei compromissos do Chronos.";
+ return "Diagnóstico acadêmico local — último cronograma salvo.\n\nSessões concluídas: "+finished+"/"+count+".\nTempo concluído: "+studied+"/"+total+" min.\nTempo pendente: "+(total-studied)+" min.\n\n"+(lines.length?"Pendências por disciplina:\n"+lines.join("\n")+"\n\nAbra o Study e use Reorganizar sessões pendentes para distribuir a carga conforme seu tempo livre.":"Todas as sessões foram concluídas.")+"\n\n"+historical+"\n\nNão alterei seu cronograma nem consultei compromissos do Chronos.";
 }
