@@ -1,0 +1,46 @@
+import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+test("anonymous visitor generates and exports a study plan", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Criar cronograma grátis" }).click();
+  await expect(page).toHaveURL(/\/cronograma-de-estudos$/);
+  await page.getByRole("button", { name: "Gerar cronograma" }).click();
+  await expect(page.getByRole("alert")).toContainText("Informe pelo menos");
+  await page.getByRole("textbox", { name: "Disciplina 1", exact: true }).fill("Direito Civil");
+  await page.getByRole("textbox", { name: "Disciplina 2", exact: true }).fill("Português");
+  await page.getByRole("combobox", { name: "Prioridade da disciplina 1" }).selectOption("3");
+  await page.getByRole("button", { name: "Gerar cronograma" }).click();
+  await expect(page.getByRole("heading", { name: "Seu cronograma semanal" })).toBeVisible();
+  await expect(page.getByText("Total: 5h 0min por semana.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Descanso", { exact: true })).toHaveCount(2);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Baixar cronograma (.txt)" }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("cronograma-varynth.txt");
+  const path = await download.path();
+  expect(await readFile(path, "utf8")).toContain("Direito Civil");
+  await page.getByRole("textbox", { name: "Disciplina 1", exact: true }).fill("Matemática");
+  await expect(page.getByRole("heading", { name: "Seu cronograma semanal" })).toHaveCount(0);
+});
+
+test("public SEO endpoints and protected dashboard", async ({ page, request }) => {
+  for (const route of ["/", "/download", "/cronograma-de-estudos", "/robots.txt", "/sitemap.xml"]) {
+    const response = await request.get(route, { maxRedirects: 0 });
+    expect(response.status(), route).toBe(200);
+  }
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/cronograma-de-estudos");
+  expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /dashboard");
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login\?/);
+});
+
+test("mobile layout has no horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ["/", "/cronograma-de-estudos"]) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: "test-results/commercial-" + (route === "/" ? "home" : "planner") + ".png", fullPage: true });
+  }
+});
