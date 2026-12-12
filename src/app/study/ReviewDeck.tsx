@@ -1,0 +1,29 @@
+"use client";
+import {useEffect,useState} from "react";
+import {getSession} from "next-auth/react";
+import {studyStorageKey} from "@/lib/study/account-storage";
+import type {ReviewCard} from "@/lib/study/review";
+export default function ReviewDeck(){
+ const [key,setKey]=useState<string|null>(null);
+ const [cards,setCards]=useState<ReviewCard[]>([]);
+ const [subject,setSubject]=useState("");const [question,setQuestion]=useState("");const [answer,setAnswer]=useState("");
+ const [editing,setEditing]=useState<string|null>(null);const [notice,setNotice]=useState("");
+ useEffect(()=>{let active=true;getSession().then(s=>{if(!active)return;const base=studyStorageKey(s?.user as {id?:string;email?:string}|undefined,"plan");if(!base){setNotice("Entre na sua conta para criar cartões.");return;}const k=base+":review";try{const raw=localStorage.getItem(k);const rows=raw?JSON.parse(raw):[];if(!Array.isArray(rows)||rows.length>1000||!rows.every(c=>c&&typeof c.id==="string"&&typeof c.subject==="string"&&typeof c.question==="string"&&typeof c.answer==="string"&&Number.isInteger(c.stage)&&c.stage>=0&&c.stage<=5&&Number.isFinite(c.due)))throw Error("invalid");setCards(rows);setKey(k);}catch{setNotice("Não foi possível recuperar os cartões.");}}).catch(()=>{if(active)setNotice("Não foi possível identificar a conta.");});return()=>{active=false;};},[]);
+ async function persist(next:ReviewCard[]){
+ try{const s=await getSession();const base=studyStorageKey(s?.user as {id?:string;email?:string}|undefined,"plan");if(!key||!base||base+":review"!==key){setKey(null);setCards([]);setNotice("Sessão alterada. Recarregue a página.");return false;}localStorage.setItem(key,JSON.stringify(next));setCards(next);setNotice("Cartões salvos neste navegador.");return true;}catch{setNotice("Não foi possível salvar.");return false;}
+ }
+ const field="w-full rounded-lg border border-white/20 bg-[#111527] p-3";
+ return <section className="space-y-4 rounded-xl border border-white/10 bg-[#15182a] p-5">
+ <h2 className="text-xl font-bold">Athena Review — Flashcards</h2>
+ <p className="text-sm">Crie cartões de pergunta e resposta por disciplina. Armazenamento local.</p>
+ {notice&&<p role="status">{notice}</p>}
+ {key&&<><form className="space-y-3" onSubmit={async e=>{e.preventDefault();if(!subject.trim()||!question.trim()||!answer.trim()||(!editing&&cards.length>=1000))return;const card={id:editing??crypto.randomUUID(),subject:subject.trim(),question:question.trim(),answer:answer.trim(),stage:0,due:Date.now()};if(await persist(editing?cards.map(c=>c.id===editing?card:c):[...cards,card])){setEditing(null);setQuestion("");setAnswer("");}}}>
+ <label className="block">Disciplina<input className={field} required maxLength={100} value={subject} onChange={e=>setSubject(e.target.value)}/></label>
+ <label className="block">Pergunta<textarea className={field} required maxLength={1000} value={question} onChange={e=>setQuestion(e.target.value)}/></label>
+ <label className="block">Resposta<textarea className={field} required maxLength={4000} value={answer} onChange={e=>setAnswer(e.target.value)}/></label>
+ <button className="min-h-11 rounded-lg bg-violet-600 px-4" type="submit">{editing?"Salvar edição":"Criar cartão"}</button>
+ {editing&&<button type="button" onClick={()=>{setEditing(null);setQuestion("");setAnswer("");}}>Cancelar edição</button>}
+ </form><p>{cards.length} cartões</p>
+ {cards.map(c=><article key={c.id} className="break-words rounded-lg border border-white/10 p-3"><p className="text-violet-300">{c.subject}</p><p>{c.question}</p><button type="button" className="min-h-11 px-3" onClick={()=>{setEditing(c.id);setSubject(c.subject);setQuestion(c.question);setAnswer(c.answer);}}>Editar</button><button type="button" className="min-h-11 px-3" onClick={()=>{if(window.confirm("Excluir este cartão?"))void persist(cards.filter(x=>x.id!==c.id));}}>Excluir</button></article>)}</>}
+ </section>;
+}
