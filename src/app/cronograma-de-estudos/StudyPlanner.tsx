@@ -17,7 +17,7 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
   const [completed,setCompleted] = useState<string[]>([]);
   function savePlan() {
     if(!storageKey || !plan)return;
-    try {localStorage.setItem(storageKey,JSON.stringify({subjects,minutes,duration,completed}));setNotice("Cronograma salvo neste navegador.");}
+    try {localStorage.setItem(storageKey,JSON.stringify({subjects,minutes,duration,completed,plan}));setNotice("Cronograma salvo neste navegador.");}
     catch {setNotice("Não foi possível salvar o cronograma.");}
   }
   function restorePlan() {
@@ -27,7 +27,11 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
       if(!raw){setNotice("Nenhum cronograma salvo.");return;}
       const p=JSON.parse(raw);
       if(!Array.isArray(p.subjects)||p.subjects.length<1||p.subjects.length>30||!p.subjects.every((s:Subject)=>s&&typeof s.name==="string"&&s.name.length<=100&&[1,2,3].includes(s.weight))||!Array.isArray(p.minutes)||![15,25,30,45,60,90].includes(p.duration)||!p.minutes.some((n:number)=>n>0))throw Error("invalid");
-      const result=buildWeeklyPlan(p.subjects,p.minutes,p.duration);
+      const baseline=buildWeeklyPlan(p.subjects,p.minutes,p.duration);
+      const result:Session[][]=p.plan===undefined?baseline:p.plan;
+      if(!Array.isArray(result)||result.length!==7||!result.every(day=>Array.isArray(day)&&day.length<=5040&&day.every(s=>s&&typeof s.name==="string"&&s.name.trim()&&s.name.length<=100&&Number.isInteger(s.minutes)&&s.minutes>0&&s.minutes<=720)))throw Error("invalid saved plan");
+      const signature=(days:Session[][])=>JSON.stringify(days.flat().map(s=>JSON.stringify([s.name,s.minutes])).sort());
+      if(signature(result)!==signature(baseline))throw Error("invalid saved sessions");
       const keys=new Set(result.flatMap((day,i)=>day.map((_,j)=>i+":"+j)));
       setSubjects(p.subjects);setMinutes(p.minutes);setDuration(p.duration);setPlan(result);
       setCompleted(Array.isArray(p.completed)?[...new Set<string>(p.completed.filter((k:unknown)=>typeof k==="string"&&keys.has(k)))]:[]);
@@ -74,7 +78,7 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
     {plan&&<section aria-live="polite" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">Seu cronograma semanal</h2><button type="button" onClick={exportPlan} className="rounded-lg border border-violet-400 px-4 py-2">Baixar cronograma (.txt)</button></div>
       {storageKey && <div className="space-y-2"><p>Progresso do plano: {completed.length} de {plan.flat().length} sessões</p><button type="button" onClick={savePlan} className="rounded-lg bg-violet-600 px-4 py-2">Salvar cronograma e progresso</button></div>}
-      {storageKey && <RecoveryPreview pending={plan.flatMap((sessions,i)=>sessions.filter((_,j)=>!completed.includes(i+":"+j)))}/>}
+      {storageKey && <RecoveryPreview pending={plan.flatMap((sessions,i)=>sessions.filter((_,j)=>!completed.includes(i+":"+j)))} onApply={recovered=>{const kept=plan.map((day,i)=>day.filter((_,j)=>completed.includes(i+":"+j)));setPlan(kept.map((day,i)=>[...day,...recovered[i]]));setCompleted(kept.flatMap((day,i)=>day.map((_,j)=>i+":"+j)));setNotice("Redistribuição aplicada. Salve o cronograma para manter as mudanças. Confira os compromissos no Chronos separadamente.");}}/>}
       <p className="text-slate-300">Total: {Math.floor(minutes.reduce((a,b)=>a+b,0)/60)}h {minutes.reduce((a,b)=>a+b,0)%60}min por semana. As prioridades distribuem o tempo de forma proporcional aproximada.</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{plan.map((sessions,i)=><article key={days[i]} className="rounded-xl border border-white/10 bg-[#15182a] p-4"><h3 className="mb-3 font-bold text-violet-300">{days[i]}</h3>{sessions.length?sessions.map((s,j)=><div key={j} className="mb-2 break-words rounded-lg bg-[#22263d] p-2 text-sm">{storageKey ? <label className="flex items-center gap-2"><input type="checkbox" checked={completed.includes(i+":"+j)} onChange={e=>{const key=i+":"+j;setCompleted(old=>e.target.checked?[...old,key]:old.filter(k=>k!==key));setNotice("Progresso alterado. Salve para manter as mudanças.");}}/><span>{s.name} · {s.minutes} min</span></label> : <>{s.name} · {s.minutes} min</>}{storageKey && <ChronosSession subject={s.name} minutes={s.minutes}/>}</div>):<p className="text-slate-400">Descanso</p>}</article>)}</div>
     </section>}
