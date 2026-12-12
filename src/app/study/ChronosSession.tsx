@@ -1,8 +1,4 @@
-import Link from "next/link";
-
+"use client";
 export default function ChronosSession({subject,minutes}:{subject:string;minutes:number}) {
- return <div className="mt-2 space-y-1">
-   <p className="text-xs text-slate-400">Agendamento de {subject} ({minutes} min) temporariamente indisponível: a agenda ainda não possui isolamento por conta.</p>
-   <Link href="/modules/chronos" className="text-xs text-violet-300 underline">Consultar Chronos</Link>
- </div>;
+ return <p className="mt-2 text-xs text-slate-400" title={subject+" · "+minutes+" min"}>Agendamento no Chronos temporariamente indisponível durante a revisão de privacidade.</p>;
 }
