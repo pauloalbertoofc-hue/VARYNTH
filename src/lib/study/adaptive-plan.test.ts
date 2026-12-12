@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {recoverSessions} from "./adaptive-plan";
+const pending=[{name:"Civil",minutes:30},{name:"Penal",minutes:45},{name:"Processo",minutes:15}];
+const r=recoverSessions(pending,[0,0,30,15,0,0,0]);
+assert.deepEqual(r.days[2],[pending[0]]);
+assert.deepEqual(r.days[3],[pending[2]]);
+assert.deepEqual(r.unscheduled,[pending[1]]);
+assert.equal(r.remaining.reduce((a,b)=>a+b,0),0);
+assert.deepEqual(recoverSessions([],Array(7).fill(0)).unscheduled,[]);
+assert.throws(()=>recoverSessions(pending,[10]));
+assert.throws(()=>recoverSessions(pending,Array(7).fill(-1)));
+console.log("Adaptive study planner tests passed");
