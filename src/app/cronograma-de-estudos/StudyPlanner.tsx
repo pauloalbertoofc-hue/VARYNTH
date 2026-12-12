@@ -5,17 +5,38 @@ import { buildWeeklyPlan, type Subject, type Session } from "@/lib/study/weekly-
 const days = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 const field = "w-full rounded-lg border border-white/20 bg-[#111527] p-3 text-white";
 
-export default function StudyPlanner({initialSubjects, initialMinutes}: {initialSubjects?: Subject[]; initialMinutes?: number[]} = {}) {
+export default function StudyPlanner({initialSubjects, initialMinutes, storageKey}: {initialSubjects?: Subject[]; initialMinutes?: number[]; storageKey?: string} = {}) {
   const [subjects, setSubjects] = useState<Subject[]>(initialSubjects ?? [{name:"",weight:2},{name:"",weight:2}]);
   const [minutes, setMinutes] = useState(initialMinutes ?? [60,60,60,60,60,0,0]);
   const [duration,setDuration] = useState(30);
   const [plan,setPlan] = useState<Session[][] | null>(null);
   const [error,setError] = useState("");
+  const [notice,setNotice] = useState("");
+  const [completed,setCompleted] = useState<string[]>([]);
+  function savePlan() {
+    if(!storageKey || !plan)return;
+    try {localStorage.setItem(storageKey,JSON.stringify({subjects,minutes,duration,completed}));setNotice("Cronograma salvo neste navegador.");}
+    catch {setNotice("Não foi possível salvar o cronograma.");}
+  }
+  function restorePlan() {
+    if(!storageKey)return;
+    try {
+      const raw=localStorage.getItem(storageKey);
+      if(!raw){setNotice("Nenhum cronograma salvo.");return;}
+      const p=JSON.parse(raw);
+      if(!Array.isArray(p.subjects)||p.subjects.length<1||p.subjects.length>30||!p.subjects.every((s:Subject)=>s&&typeof s.name==="string"&&s.name.length<=100&&[1,2,3].includes(s.weight))||!Array.isArray(p.minutes)||![15,25,30,45,60,90].includes(p.duration)||!p.minutes.some((n:number)=>n>0))throw Error("invalid");
+      const result=buildWeeklyPlan(p.subjects,p.minutes,p.duration);
+      const keys=new Set(result.flatMap((day,i)=>day.map((_,j)=>i+":"+j)));
+      setSubjects(p.subjects);setMinutes(p.minutes);setDuration(p.duration);setPlan(result);
+      setCompleted(Array.isArray(p.completed)?[...new Set<string>(p.completed.filter((k:unknown)=>typeof k==="string"&&keys.has(k)))]:[]);
+      setError("");setNotice("Cronograma recuperado.");
+    }catch{setNotice("Não foi possível recuperar o cronograma salvo.");}
+  }
   function generate() {
     const valid = subjects.filter(s=>s.name.trim()).map(s=>({...s,name:s.name.trim()}));
     if (!valid.length || !minutes.some(m=>m>0)) {setError("Informe pelo menos uma disciplina e um dia disponível.");setPlan(null);return;}
     const result = buildWeeklyPlan(valid, minutes, duration);
-    setError("");setPlan(result);
+    setError("");setCompleted([]);setPlan(result);
   }
   function exportPlan() {
     if(!plan)return;
@@ -24,6 +45,8 @@ export default function StudyPlanner({initialSubjects, initialMinutes}: {initial
     const link=document.createElement("a");link.href=url;link.download="cronograma-varynth.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <div className="space-y-6">
+    {storageKey && <button type="button" onClick={restorePlan} className="rounded-lg border border-violet-400 px-4 py-2">Recuperar cronograma salvo</button>}
+    {notice && <p role="status" className="text-sm text-slate-300">{notice}</p>}
     <form onSubmit={e=>{e.preventDefault();generate();}} className="space-y-6 rounded-2xl border border-white/10 bg-[#15182a] p-5 sm:p-8">
       <fieldset className="space-y-3">
         <legend className="mb-3 text-xl font-bold">1. Disciplinas e prioridades</legend>
@@ -48,8 +71,9 @@ export default function StudyPlanner({initialSubjects, initialMinutes}: {initial
     </form>
     {plan&&<section aria-live="polite" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">Seu cronograma semanal</h2><button type="button" onClick={exportPlan} className="rounded-lg border border-violet-400 px-4 py-2">Baixar cronograma (.txt)</button></div>
+      {storageKey && <div className="space-y-2"><p>Progresso do plano: {completed.length} de {plan.flat().length} sessões</p><button type="button" onClick={savePlan} className="rounded-lg bg-violet-600 px-4 py-2">Salvar cronograma e progresso</button></div>}
       <p className="text-slate-300">Total: {Math.floor(minutes.reduce((a,b)=>a+b,0)/60)}h {minutes.reduce((a,b)=>a+b,0)%60}min por semana. As prioridades distribuem o tempo de forma proporcional aproximada.</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{plan.map((sessions,i)=><article key={days[i]} className="rounded-xl border border-white/10 bg-[#15182a] p-4"><h3 className="mb-3 font-bold text-violet-300">{days[i]}</h3>{sessions.length?sessions.map((s,j)=><p key={j} className="mb-2 break-words rounded-lg bg-[#22263d] p-2 text-sm">{s.name} · {s.minutes} min</p>):<p className="text-slate-400">Descanso</p>}</article>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{plan.map((sessions,i)=><article key={days[i]} className="rounded-xl border border-white/10 bg-[#15182a] p-4"><h3 className="mb-3 font-bold text-violet-300">{days[i]}</h3>{sessions.length?sessions.map((s,j)=><p key={j} className="mb-2 break-words rounded-lg bg-[#22263d] p-2 text-sm">{storageKey ? <label className="flex items-center gap-2"><input type="checkbox" checked={completed.includes(i+":"+j)} onChange={e=>{const key=i+":"+j;setCompleted(old=>e.target.checked?[...old,key]:old.filter(k=>k!==key));setNotice("Progresso alterado. Salve para manter as mudanças.");}}/><span>{s.name} · {s.minutes} min</span></label> : <>{s.name} · {s.minutes} min</>}</p>):<p className="text-slate-400">Descanso</p>}</article>)}</div>
     </section>}
   </div>;
 }
