@@ -3,8 +3,8 @@ import Link from "next/link";
 import { VARYNTH_PUBLIC_ORIGIN } from "@/lib/config/platform";
 
 export const metadata: Metadata = {
-  title: "VARYNTH | Estudos, projetos e oportunidades",
-  description: "Organize sua rotina, materiais de estudo e projetos em um ambiente integrado.",
+  title: "VARYNTH | Cronograma de estudos gratuito",
+  description: "Crie um cronograma semanal de estudos gratuito, com disciplinas, prioridades e tempo disponível. Sem cadastro, com exportação TXT.",
   alternates: { canonical: VARYNTH_PUBLIC_ORIGIN + "/" },
   openGraph: { title: "VARYNTH | Estudos, projetos e oportunidades", description: "Planeje, organize e avance.", url: VARYNTH_PUBLIC_ORIGIN + "/", type: "website" },
 };
@@ -31,21 +31,22 @@ export default function Home() {
         </header>
         <section className="grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-28">
           <div>
-            <p className="mb-5 text-sm font-semibold tracking-widest text-violet-300">ESTUDOS · ORGANIZAÇÃO · OPORTUNIDADES</p>
-            <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-6xl">Sua vida. Seu conhecimento. <span className="text-violet-300">Seu próximo nível.</span></h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">Organize seus estudos, desenvolva projetos e acompanhe oportunidades em um único ambiente.</p>
+            <p className="mb-5 text-sm font-semibold tracking-widest text-violet-300">VARYNTH STUDY · PLANEJAMENTO GRATUITO</p>
+            <h1 className="text-4xl font-black leading-tight tracking-tight sm:text-6xl">Transforme seu tempo disponível em <span className="text-violet-300">um plano de estudos.</span></h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">Organize suas disciplinas, defina prioridades e gere um cronograma semanal adaptado à sua rotina.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/cronograma-de-estudos" className="rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white hover:bg-violet-500">Criar cronograma grátis</Link>
               <a href="#recursos" className="rounded-xl border border-white/20 px-6 py-3 font-semibold">Conhecer recursos</a>
             </div>
+            <p className="mt-4 text-sm text-slate-300">Sem cadastro · Gratuito · Exportação TXT</p>
           </div>
           <div className="rounded-3xl border border-violet-400/30 bg-gradient-to-br from-violet-950/60 to-cyan-950/30 p-6 sm:p-8">
-            <p className="text-xs font-semibold tracking-widest text-cyan-200">SEU AMBIENTE DE PRODUTIVIDADE</p>
-            <h2 className="mt-3 text-2xl font-bold">Do planejamento à execução</h2>
+            <p className="text-xs font-semibold tracking-widest text-cyan-200">EXEMPLO ILUSTRATIVO</p>
+            <h2 className="mt-3 text-2xl font-bold">Segunda-feira · 2 horas de estudo</h2>
             <div className="mt-6 space-y-3">
-              {["Planeje sua rotina", "Organize seu conhecimento", "Acompanhe seus projetos", "Descubra novas oportunidades"].map((item, i) => (
-                <div key={item} className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#111527] p-4">
-                  <span className="font-mono text-violet-300">0{i + 1}</span><span>{item}</span>
+              {[{name:"Direito Constitucional",minutes:60},{name:"Português",minutes:30},{name:"Raciocínio Lógico",minutes:30}].map((item) => (
+                <div key={item.name} className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#111527] p-4">
+                  <div className="min-w-0 flex-1"><span>{item.name}</span><div className="mt-2 h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-violet-400" style={{width:`${item.minutes / 60 * 100}%`}} /></div></div><span className="shrink-0 text-sm text-violet-200">{item.minutes} min</span>
                 </div>
               ))}
             </div>
