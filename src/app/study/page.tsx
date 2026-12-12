@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PageLayout } from "@/components/layout/PageLayout";
-import StudyPlanner from "@/app/cronograma-de-estudos/StudyPlanner";
+import StudyOnboarding from "./StudyOnboarding";
 
 const destinations = [
   { title: "Agenda e foco", description: "Organize compromissos e sessões no Chronos.", href: "/modules/chronos" },
@@ -27,7 +27,7 @@ export default function StudyPage() {
       <section aria-labelledby="weekly-planner">
         <h2 id="weekly-planner" className="mb-2 text-2xl font-bold text-white">Planejamento semanal</h2>
         <p className="mb-5 text-sm text-slate-300">Gere e exporte seu plano. Nesta versão, o cronograma não é salvo na conta nem sincronizado com a agenda.</p>
-        <StudyPlanner />
+        <StudyOnboarding />
       </section>
     </div>
   </PageLayout>;
