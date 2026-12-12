@@ -68,3 +68,20 @@ test("analytics requires consent and forwards only event names", async ({page})=
   await expect(page.getByRole("button",{name:"Permitir métricas",exact:true})).toBeVisible();
   expect(requests.length).toBe(count);
 });
+
+test("desktop commercial layout and mobile touch targets",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ for(const [route,name] of [["/","home"],["/cronograma-de-estudos","planner"]]){
+  await page.goto(route);
+  await expect(page.getByRole("heading",{level:1})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({path:"test-results/commercial-desktop-"+name+".png",fullPage:true});
+ }
+ await page.setViewportSize({width:390,height:844});
+ for(const name of ["Remover","+ Adicionar disciplina","Permitir métricas","Não permitir"]){
+  const button=page.getByRole("button",{name,exact:true}).first();
+  await expect(button).toBeVisible();
+  const bounds=await button.boundingBox();
+  expect(bounds?.height??0,name).toBeGreaterThanOrEqual(44);
+ }
+});
