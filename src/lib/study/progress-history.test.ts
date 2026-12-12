@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {weekKey,recordWeek,readHistory} from "./progress-history";
+import {studyProgress} from "./progress";
+const plan=[[{name:"A",minutes:30},{name:"B",minutes:60}],[],[],[],[],[],[]];
+assert.equal(weekKey(new Date(2026,11,13)),"2026-12-07");
+assert.equal(studyProgress(plan,["0:0","0:0","9:9"]).studied,30);
+const first=recordWeek([],"2026-12-07",plan,["0:0"]);
+const second=recordWeek(first,"2026-12-07",plan,["0:0","0:1"]);
+assert.equal(second.length,1);assert.equal(second[0].studied,90);
+assert.equal(recordWeek(second,"2026-12-14",plan,[]).length,2);
+assert.deepEqual(readHistory(JSON.stringify(second)),second);
+assert.throws(()=>readHistory("{}"));
