@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { studyStorageKey } from "@/lib/study/account-storage";
 import StudyPlanner from "@/app/cronograma-de-estudos/StudyPlanner";
 
 const goals = ["Faculdade", "Concurso público", "ENEM ou vestibular", "Certificação profissional", "Aprendizado independente"];
@@ -16,6 +17,7 @@ export default function StudyOnboarding() {
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
   const [storageKey,setStorageKey] = useState<string | null>(null);
+  const [planKey,setPlanKey]=useState<string|null>(null);
   const [ready,setReady] = useState(false);
   const [notice,setNotice] = useState("");
   useEffect(()=>{
@@ -23,10 +25,10 @@ export default function StudyOnboarding() {
     void import("next-auth/react").then(({getSession})=>getSession()).then(session=>{
       if(!active)return;
       const user=session?.user as {id?:string;email?:string}|undefined;
-      const identity=user?.id || user?.email;
-      if(!identity){setNotice("Sem conta identificada: o perfil ficará apenas nesta sessão.");return;}
-      const key="varynth:study:profile:v1:"+encodeURIComponent(identity);
+      const key=studyStorageKey(user,"profile");
+      if(!key){setNotice("Sem conta identificada: o perfil ficará apenas nesta sessão.");return;}
       setStorageKey(key);
+      setPlanKey(studyStorageKey(user,"plan"));
       try {
         const raw=localStorage.getItem(key);
         if(!raw)return;
@@ -67,7 +69,7 @@ export default function StudyOnboarding() {
       <p className="text-sm text-slate-300">{profile.subjects.length} disciplinas · {profile.minutes.reduce((a,b)=>a+b,0)} min semanais iniciais</p>
       <button type="button" className="mt-3 text-violet-300" onClick={()=>setEditing(true)}>Editar objetivo</button>
     </section>}
-    {!editing && profile && <StudyPlanner key={revision} initialSubjects={profile.subjects.map(name=>({name,weight:2}))} initialMinutes={profile.minutes} storageKey={storageKey ? storageKey.replace(':profile:', ':plan:') : undefined}/>}
+    {!editing && profile && <StudyPlanner key={revision} initialSubjects={profile.subjects.map(name=>({name,weight:2}))} initialMinutes={profile.minutes} storageKey={planKey ?? undefined}/>}
     <p className="text-sm text-slate-400">O perfil de uma conta identificada é salvo neste navegador. Use o botão de salvar para manter o cronograma e o progresso neste navegador. Não há sincronização entre dispositivos.</p>
   </div>;
 }
