@@ -14,6 +14,7 @@ export default function CommercialAnalytics(){
   const w=window as AnalyticsWindow;
   w.dataLayer=w.dataLayer||[];
   w.gtag=function(){w.dataLayer?.push(arguments);};
+  w.gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
   w.gtag("js",new Date());
   w.gtag("config",id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+"/cronograma-de-estudos"});
   w.gtag("event","study_view");
@@ -24,7 +25,15 @@ export default function CommercialAnalytics(){
  if(!valid||!ready)return null;
  function choose(value:boolean){
   try{localStorage.setItem("varynth:analytics-consent",value?"yes":"no");}catch{}
-  if(!value&&consent){(window as AnalyticsWindow).gtag?.("consent","update",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});setConsent(false);location.reload();return;}
+  if(!value&&consent){(window as AnalyticsWindow).gtag?.("consent","update",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});setConsent(false);
+   for(const cookie of document.cookie.split(";")){
+    const name=cookie.split("=")[0].trim();
+    if(name==="_ga"||name.startsWith("_ga_")){
+     document.cookie=name+"=; Max-Age=0; Path=/";
+     document.cookie=name+"=; Max-Age=0; Path=/; Domain="+location.hostname;
+    }
+   }
+   location.reload();return;}
   setConsent(value);
  }
  return <aside className="mt-6 rounded-xl border border-white/10 p-4 text-sm text-slate-300">
