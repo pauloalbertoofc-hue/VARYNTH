@@ -25,6 +25,7 @@ jobs:
       - run: npx tsx src/lib/study/progress-history.test.ts
       - run: npx tsx src/lib/study/history-insights.test.ts
       - run: npx tsx src/lib/study/adaptive-goal.test.ts
+      - run: npx tsx src/lib/study/review.test.ts
       - run: npm run docs:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
