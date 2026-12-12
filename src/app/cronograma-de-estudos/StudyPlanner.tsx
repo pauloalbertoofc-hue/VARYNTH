@@ -1,9 +1,8 @@
 "use client";
 import { useState } from "react";
+import { buildWeeklyPlan, type Subject, type Session } from "@/lib/study/weekly-plan";
 
 const days = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
-type Subject = { name: string; weight: number };
-type Session = { name: string; minutes: number };
 const field = "w-full rounded-lg border border-white/20 bg-[#111527] p-3 text-white";
 
 export default function StudyPlanner() {
@@ -15,19 +14,7 @@ export default function StudyPlanner() {
   function generate() {
     const valid = subjects.filter(s=>s.name.trim()).map(s=>({...s,name:s.name.trim()}));
     if (!valid.length || !minutes.some(m=>m>0)) {setError("Informe pelo menos uma disciplina e um dia disponível.");setPlan(null);return;}
-    const allocated = valid.map(()=>0);
-    const result = minutes.map(total=>{
-      const sessions:Session[]=[];
-      for(let remaining=total;remaining>0;) {
-        let best=0;
-        for(let i=1;i<valid.length;i++) if(allocated[i]/valid[i].weight<allocated[best]/valid[best].weight) best=i;
-        const length=Math.min(remaining,duration);
-        sessions.push({name:valid[best].name,minutes:length});
-        allocated[best]+=length;
-        remaining-=length;
-      }
-      return sessions;
-    });
+    const result = buildWeeklyPlan(valid, minutes, duration);
     setError("");setPlan(result);
   }
   function exportPlan() {
