@@ -6,7 +6,7 @@ test("anonymous visitor generates and exports a study plan", async ({ page }) =>
   await page.getByRole("link", { name: "Criar cronograma grátis" }).click();
   await expect(page).toHaveURL(/\/cronograma-de-estudos$/);
   await page.getByRole("button", { name: "Gerar cronograma" }).click();
-  await expect(page.getByRole("alert")).toContainText("Informe pelo menos");
+  await expect(page.locator("form").getByRole("alert")).toContainText("Informe pelo menos");
   await page.getByRole("textbox", { name: "Disciplina 1", exact: true }).fill("Direito Civil");
   await page.getByRole("textbox", { name: "Disciplina 2", exact: true }).fill("Português");
   await page.getByRole("combobox", { name: "Prioridade da disciplina 1" }).selectOption("3");
