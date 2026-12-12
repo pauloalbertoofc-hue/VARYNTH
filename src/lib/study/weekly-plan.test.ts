@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import { buildWeeklyPlan } from "./weekly-plan";
+const subjects = [{ name: "A", weight: 3 }, { name: "B", weight: 1 }];
+const minutes = [60,60,60,60,60,60,0];
+const plan = buildWeeklyPlan(subjects, minutes, 30);
+assert.equal(plan.length, 7);
+plan.forEach((day,i)=>assert.equal(day.reduce((sum,s)=>sum+s.minutes,0),minutes[i]));
+assert.equal(plan[6].length,0);
+assert.ok(plan.flat().every(s=>s.minutes>0&&s.minutes<=30));
+assert.equal(plan.flat().filter(s=>s.name==="A").reduce((sum,s)=>sum+s.minutes,0),270);
+assert.deepEqual(buildWeeklyPlan(subjects,minutes,30),plan);
+assert.equal(buildWeeklyPlan(subjects,[35,0,0,0,0,0,0],30)[0][1].minutes,5);
+assert.throws(()=>buildWeeklyPlan([],minutes,30));
+assert.throws(()=>buildWeeklyPlan(subjects,minutes,0));
+assert.throws(()=>buildWeeklyPlan(subjects,[-1,0,0,0,0,0,0],30));
+console.log("Weekly study planner tests passed");

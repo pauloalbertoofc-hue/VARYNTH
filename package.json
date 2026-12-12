@@ -33,7 +33,7 @@
     "test:web-studio": "npx tsx src/lib/studio/web/web-studio-regression.test.ts",
     "test:sandbox:web": "npx tsx src/lib/runtime/sandbox-web-regression.test.ts",
     "test:image-studio": "npx tsx src/lib/studio/image/image-studio-regression.test.ts",
-      "test:audio-studio": "npx tsx src/lib/studio/audio/audio-studio-regression.test.ts && npx tsx src/lib/studio/audio/audio-metadata.test.ts && npx tsx src/lib/studio/audio/audio-asset-storage.test.ts && npx tsx src/lib/studio/audio/audio-asset-library.test.ts && npx tsx src/lib/studio/audio/audio-persistence.test.ts && npx tsx src/lib/studio/audio/music-domain.test.ts && npx tsx src/lib/studio/audio/instrument-engine.test.ts && npx tsx src/lib/studio/audio/midi-domain.test.ts && npx tsx src/lib/studio/audio/midi-file.test.ts && npx tsx src/lib/studio/audio/audio-generation.test.ts && npx tsx src/lib/studio/audio/voice-domain.test.ts && npx tsx src/lib/studio/audio/voice-processing.test.ts && npx tsx src/lib/studio/audio/game-audio-domain.test.ts && npx tsx src/lib/studio/audio/audio-analysis.test.ts && npx tsx src/lib/studio/audio/audio-export-plan.test.ts && npx tsx src/lib/studio/audio/midi-runtime.test.ts && npx tsx src/lib/studio/audio/audio-migrations.test.ts && npx tsx src/lib/studio/audio/music-clip-domain.test.ts && npx tsx src/lib/studio/audio/audio-loop.test.ts && npx tsx src/lib/studio/audio/procedural-ambience.test.ts",
+    "test:audio-studio": "npx tsx src/lib/studio/audio/audio-studio-regression.test.ts && npx tsx src/lib/studio/audio/audio-metadata.test.ts && npx tsx src/lib/studio/audio/audio-asset-storage.test.ts && npx tsx src/lib/studio/audio/audio-asset-library.test.ts && npx tsx src/lib/studio/audio/audio-persistence.test.ts && npx tsx src/lib/studio/audio/music-domain.test.ts && npx tsx src/lib/studio/audio/instrument-engine.test.ts && npx tsx src/lib/studio/audio/midi-domain.test.ts && npx tsx src/lib/studio/audio/midi-file.test.ts && npx tsx src/lib/studio/audio/audio-generation.test.ts && npx tsx src/lib/studio/audio/voice-domain.test.ts && npx tsx src/lib/studio/audio/voice-processing.test.ts && npx tsx src/lib/studio/audio/game-audio-domain.test.ts && npx tsx src/lib/studio/audio/audio-analysis.test.ts && npx tsx src/lib/studio/audio/audio-export-plan.test.ts && npx tsx src/lib/studio/audio/midi-runtime.test.ts && npx tsx src/lib/studio/audio/audio-migrations.test.ts && npx tsx src/lib/studio/audio/music-clip-domain.test.ts && npx tsx src/lib/studio/audio/audio-loop.test.ts && npx tsx src/lib/studio/audio/procedural-ambience.test.ts",
     "test:audio-interoperability": "npx tsx src/lib/studio/audio/musicxml-export.test.ts && npx tsx src/lib/studio/audio/score-pdf-export.test.ts",
     "test:music": "npx tsx src/lib/music/music-library.test.ts",
     "test:music:import": "npx tsx src/lib/music/music-import.test.ts && npx tsx src/lib/music/music-metadata.test.ts",
@@ -94,7 +94,8 @@
     "test:platform-integrity": "npx tsx src/lib/tests/platform-integrity.test.ts",
     "test:mobile-readiness": "npx tsx src/lib/tests/mobile-readiness.test.ts",
     "test:security": "npx tsx src/lib/tests/forge-security.test.ts",
-    "test:security:browser": "npx tsx src/lib/tests/forge-browser-security.test.ts"
+    "test:security:browser": "npx tsx src/lib/tests/forge-browser-security.test.ts",
+    "test:study": "tsx src/lib/study/weekly-plan.test.ts"
   },
   "dependencies": {
     "@capacitor/core": "^7.6.9",
