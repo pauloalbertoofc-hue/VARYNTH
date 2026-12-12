@@ -1,4 +1,5 @@
 "use client";
+import { commercialEvent } from "@/lib/study/commercial-events";
 import { useState } from "react";
 import { buildWeeklyPlan, type Subject, type Session } from "@/lib/study/weekly-plan";
 
@@ -15,13 +16,13 @@ export default function StudyPlanner() {
     const valid = subjects.filter(s=>s.name.trim()).map(s=>({...s,name:s.name.trim()}));
     if (!valid.length || !minutes.some(m=>m>0)) {setError("Informe pelo menos uma disciplina e um dia disponível.");setPlan(null);return;}
     const result = buildWeeklyPlan(valid, minutes, duration);
-    setError("");setPlan(result);
+    setError("");setPlan(result);commercialEvent("study_generated");
   }
   function exportPlan() {
     if(!plan)return;
     const content=plan.map((sessions,i)=>days[i]+"\n"+(sessions.length?sessions.map(s=>s.name+" — "+s.minutes+" min").join("\n"):"Descanso")).join("\n\n");
     const url=URL.createObjectURL(new Blob([content],{type:"text/plain;charset=utf-8"}));
-    const link=document.createElement("a");link.href=url;link.download="cronograma-varynth.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const link=document.createElement("a");link.href=url;link.download="cronograma-varynth.txt";link.click();commercialEvent("study_export_clicked");setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <div className="space-y-6">
     <form onSubmit={e=>{e.preventDefault();generate();}} className="space-y-6 rounded-2xl border border-white/10 bg-[#15182a] p-5 sm:p-8">
