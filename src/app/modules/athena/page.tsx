@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { PageLayout } from "@/components/layout/PageLayout";
 import { useVarynthStore } from "@/lib/store/useVarynthStore";
+import { studyDiagnostic } from "@/lib/study/athena-diagnostic";
 import { processAthenaQueryAsync } from "@/lib/athena/engine";
 import { useAthenaEngineStatus } from "@/lib/athena/hooks/useAthenaEngineStatus";
 import { AthenaMessage, AthenaScope } from "@/lib/types";
@@ -98,6 +99,7 @@ export default function AthenaHubPage() {
   const [activeConversationId, setActiveConversationId] = useState<string>();
   const [conversationQuery, setConversationQuery] = useState("");
   const [input, setInput] = useState("");
+  const [studyReport,setStudyReport]=useState("");
   const [scope, setScope] = useState<AthenaScope>("geral");
   const [isTyping, setIsTyping] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -324,6 +326,13 @@ export default function AthenaHubPage() {
           </div>
         </section>
 
+        <section className="rounded-xl border border-violet-500/30 p-4">
+          <h2 className="font-bold">Athena Study</h2>
+          <p className="text-xs text-slate-400">Diagnóstico local do último cronograma salvo, fora do histórico de conversas.</p>
+          <button type="button" className="my-3 rounded bg-violet-600 px-4 py-2 text-sm" onClick={async()=>{setStudyReport("Consultando…");try{setStudyReport(await studyDiagnostic());}catch{setStudyReport("Não foi possível consultar o cronograma salvo.");}}}>Analisar meu planejamento acadêmico</button>
+          {studyReport&&<p role="status" className="whitespace-pre-wrap break-words text-sm">{studyReport}</p>}
+          <Link href="/study" className="block mt-2 text-sm text-violet-300">Abrir Study</Link>
+        </section>
         <AthenaGovernanceCenter store={store} onPrompt={(prompt) => handleSend(prompt)} />
 
         <AthenaCapabilityPlanPanel store={store} />
