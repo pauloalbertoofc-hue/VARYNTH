@@ -39,6 +39,6 @@ export default function CommercialAnalytics(){
  return <aside className="mt-6 rounded-xl border border-white/10 p-4 text-sm text-slate-300">
  {consent&&<Script src={"https://www.googletagmanager.com/gtag/js?id="+id} strategy="afterInteractive"/>}
  <p>Métricas opcionais de uso via Google Analytics. Não enviamos disciplinas nem horários nos eventos personalizados.</p>
- <div className="mt-2 flex flex-wrap gap-3">{consent?<button type="button" onClick={()=>choose(false)}>Desativar métricas</button>:<><button type="button" onClick={()=>choose(true)}>Permitir métricas</button><button type="button" onClick={()=>choose(false)}>Não permitir</button></>}</div>
+ <div className="mt-2 flex flex-wrap gap-3">{consent?<button className="min-h-11 rounded-lg border border-white/20 px-4 py-2 focus-visible:outline focus-visible:outline-violet-300" type="button" onClick={()=>choose(false)}>Desativar métricas</button>:<><button className="min-h-11 rounded-lg border border-white/20 px-4 py-2 focus-visible:outline focus-visible:outline-violet-300" type="button" onClick={()=>choose(true)}>Permitir métricas</button><button className="min-h-11 rounded-lg border border-white/20 px-4 py-2 focus-visible:outline focus-visible:outline-violet-300" type="button" onClick={()=>choose(false)}>Não permitir</button></>}</div>
  </aside>;
 }
