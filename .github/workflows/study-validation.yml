@@ -20,6 +20,7 @@ jobs:
       - run: npm run test:study
       - run: npx tsx src/lib/study/adaptive-plan.test.ts
       - run: npx tsx src/lib/study/account-storage.test.ts
+      - run: npx tsx src/lib/store/account-scope.test.ts
       - run: npm run docs:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
