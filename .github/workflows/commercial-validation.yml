@@ -20,3 +20,15 @@ jobs:
       - run: npm run test:study
       - run: npm run docs:check
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/commercial.smoke.spec.ts
+        env:
+          VARYNTH_AUTH_ENABLED: 'true'
+          NEXTAUTH_SECRET: commercial-ci-test-only-not-production
+          NEXTAUTH_URL: http://127.0.0.1:3000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: commercial-browser-results
+          path: test-results/
+          if-no-files-found: ignore
