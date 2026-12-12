@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {scopedCollection} from "./scoped-collections";
+import {resolveAccountScope,createAccountStorage} from "./account-scope";
+const data=new Map<string,string>([["varynth_os_trash","legacy"]]);
+const storage={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);},removeItem:(k:string)=>{data.delete(k);}};
+const valid=(v:unknown):v is string=>typeof v==="string";
+const a=resolveAccountScope({id:"a"}),b=resolveAccountScope({id:"b"});
+const x=scopedCollection(storage,a,"varynth_os_trash",valid),y=scopedCollection(storage,b,"varynth_os_trash",valid);
+x.update(items=>[...items,"private"]);
+assert.deepEqual(y.read(),[]);
+y.replace(["other"]);y.update(()=>[]);
+assert.deepEqual(x.read(),["private"]);
+assert.equal(data.get("varynth_os_trash"),"legacy");
+assert.throws(()=>scopedCollection(storage,null,"varynth_os_trash",valid));
+const raw=createAccountStorage(storage,a);raw.setItem("varynth_os_trash","{}");
+assert.throws(()=>x.update(()=>[]));
+assert.equal(raw.getItem("varynth_os_trash"),"{}");
+console.log("Scoped collection tests passed");
