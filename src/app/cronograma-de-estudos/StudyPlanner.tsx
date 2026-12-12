@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import {weekKey,recordWeek,readHistory,type WeekSnapshot} from "@/lib/study/progress-history";
+import StudyHistory from "@/app/study/StudyHistory";
 import StudyProgress from "@/app/study/StudyProgress";
 import ChronosSession from "@/app/study/ChronosSession";
 import RecoveryPreview from "@/app/study/RecoveryPreview";
@@ -16,9 +18,11 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
   const [completed,setCompleted] = useState<string[]>([]);
+  const [history,setHistory]=useState<WeekSnapshot[]>([]);
+  const [planWeek,setPlanWeek]=useState(()=>weekKey(new Date()));
   function savePlan() {
     if(!storageKey || !plan)return;
-    try {localStorage.setItem(storageKey,JSON.stringify({subjects,minutes,duration,completed,plan}));setNotice("Cronograma salvo neste navegador.");}
+    try {localStorage.setItem(storageKey,JSON.stringify({subjects,minutes,duration,completed,plan,week:planWeek}));const next=recordWeek(readHistory(localStorage.getItem(storageKey+":history")),planWeek,plan,completed);localStorage.setItem(storageKey+":history",JSON.stringify(next));setHistory(next);setNotice("Cronograma e histórico salvos neste navegador.");}
     catch {setNotice("Não foi possível salvar o cronograma.");}
   }
   function restorePlan() {
@@ -36,6 +40,8 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
       const keys=new Set(result.flatMap((day,i)=>day.map((_,j)=>i+":"+j)));
       setSubjects(p.subjects);setMinutes(p.minutes);setDuration(p.duration);setPlan(result);
       setCompleted(Array.isArray(p.completed)?[...new Set<string>(p.completed.filter((k:unknown)=>typeof k==="string"&&keys.has(k)))]:[]);
+      setPlanWeek(typeof p.week==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.week)?p.week:weekKey(new Date()));
+      setHistory(readHistory(localStorage.getItem(storageKey+":history")));
       setError("");setNotice("Cronograma recuperado.");
     }catch{setNotice("Não foi possível recuperar o cronograma salvo.");}
   }
@@ -43,7 +49,7 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
     const valid = subjects.filter(s=>s.name.trim()).map(s=>({...s,name:s.name.trim()}));
     if (!valid.length || !minutes.some(m=>m>0)) {setError("Informe pelo menos uma disciplina e um dia disponível.");setPlan(null);return;}
     const result = buildWeeklyPlan(valid, minutes, duration);
-    setError("");setCompleted([]);setPlan(result);
+    setError("");setCompleted([]);setPlanWeek(weekKey(new Date()));setPlan(result);
   }
   function exportPlan() {
     if(!plan)return;
@@ -80,6 +86,7 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">Seu cronograma semanal</h2><button type="button" onClick={exportPlan} className="rounded-lg border border-violet-400 px-4 py-2">Baixar cronograma (.txt)</button></div>
       {storageKey && <div className="space-y-2"><p>Progresso do plano: {completed.length} de {plan.flat().length} sessões</p><button type="button" onClick={savePlan} className="rounded-lg bg-violet-600 px-4 py-2">Salvar cronograma e progresso</button></div>}
       {storageKey && <StudyProgress plan={plan} completed={completed}/>}
+      {storageKey && <StudyHistory history={history} week={planWeek}/>}
       {storageKey && <RecoveryPreview pending={plan.flatMap((sessions,i)=>sessions.filter((_,j)=>!completed.includes(i+":"+j)))} onApply={recovered=>{const kept=plan.map((day,i)=>day.filter((_,j)=>completed.includes(i+":"+j)));setPlan(kept.map((day,i)=>[...day,...recovered[i]]));setCompleted(kept.flatMap((day,i)=>day.map((_,j)=>i+":"+j)));setNotice("Redistribuição aplicada. Salve o cronograma para manter as mudanças. Confira os compromissos no Chronos separadamente.");}}/>}
       <p className="text-slate-300">Total: {Math.floor(minutes.reduce((a,b)=>a+b,0)/60)}h {minutes.reduce((a,b)=>a+b,0)%60}min por semana. As prioridades distribuem o tempo de forma proporcional aproximada.</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{plan.map((sessions,i)=><article key={days[i]} className="rounded-xl border border-white/10 bg-[#15182a] p-4"><h3 className="mb-3 font-bold text-violet-300">{days[i]}</h3>{sessions.length?sessions.map((s,j)=><div key={j} className="mb-2 break-words rounded-lg bg-[#22263d] p-2 text-sm">{storageKey ? <label className="flex items-center gap-2"><input type="checkbox" checked={completed.includes(i+":"+j)} onChange={e=>{const key=i+":"+j;setCompleted(old=>e.target.checked?[...old,key]:old.filter(k=>k!==key));setNotice("Progresso alterado. Salve para manter as mudanças.");}}/><span>{s.name} · {s.minutes} min</span></label> : <>{s.name} · {s.minutes} min</>}{storageKey && <ChronosSession subject={s.name} minutes={s.minutes}/>}</div>):<p className="text-slate-400">Descanso</p>}</article>)}</div>
