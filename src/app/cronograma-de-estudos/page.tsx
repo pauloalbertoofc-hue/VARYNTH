@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { VARYNTH_PUBLIC_ORIGIN } from "@/lib/config/platform";
+import CommercialAnalytics from "./CommercialAnalytics";
 import CommercialTracking from "./CommercialTracking";
 import StudyPlanner from "./StudyPlanner";
 
@@ -24,6 +25,7 @@ export default function StudySchedulePage() {
       </section>
       <CommercialTracking />
       <StudyPlanner />
+      <CommercialAnalytics />
       <section className="mt-12 border-t border-white/10 py-8">
         <h2 className="text-2xl font-bold">Como montar seu cronograma?</h2>
         <p className="mt-3 text-slate-300">Escolha as matérias, atribua prioridades e informe quanto tempo você realmente tem em cada dia. Reserve intervalos fora do tempo líquido informado e ajuste seu plano conforme sua evolução.</p>
