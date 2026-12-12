@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ChronosSession from "@/app/study/ChronosSession";
 import { buildWeeklyPlan, type Subject, type Session } from "@/lib/study/weekly-plan";
 
 const days = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
@@ -73,7 +74,7 @@ export default function StudyPlanner({initialSubjects, initialMinutes, storageKe
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">Seu cronograma semanal</h2><button type="button" onClick={exportPlan} className="rounded-lg border border-violet-400 px-4 py-2">Baixar cronograma (.txt)</button></div>
       {storageKey && <div className="space-y-2"><p>Progresso do plano: {completed.length} de {plan.flat().length} sessões</p><button type="button" onClick={savePlan} className="rounded-lg bg-violet-600 px-4 py-2">Salvar cronograma e progresso</button></div>}
       <p className="text-slate-300">Total: {Math.floor(minutes.reduce((a,b)=>a+b,0)/60)}h {minutes.reduce((a,b)=>a+b,0)%60}min por semana. As prioridades distribuem o tempo de forma proporcional aproximada.</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{plan.map((sessions,i)=><article key={days[i]} className="rounded-xl border border-white/10 bg-[#15182a] p-4"><h3 className="mb-3 font-bold text-violet-300">{days[i]}</h3>{sessions.length?sessions.map((s,j)=><p key={j} className="mb-2 break-words rounded-lg bg-[#22263d] p-2 text-sm">{storageKey ? <label className="flex items-center gap-2"><input type="checkbox" checked={completed.includes(i+":"+j)} onChange={e=>{const key=i+":"+j;setCompleted(old=>e.target.checked?[...old,key]:old.filter(k=>k!==key));setNotice("Progresso alterado. Salve para manter as mudanças.");}}/><span>{s.name} · {s.minutes} min</span></label> : <>{s.name} · {s.minutes} min</>}</p>):<p className="text-slate-400">Descanso</p>}</article>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{plan.map((sessions,i)=><article key={days[i]} className="rounded-xl border border-white/10 bg-[#15182a] p-4"><h3 className="mb-3 font-bold text-violet-300">{days[i]}</h3>{sessions.length?sessions.map((s,j)=><div key={j} className="mb-2 break-words rounded-lg bg-[#22263d] p-2 text-sm">{storageKey ? <label className="flex items-center gap-2"><input type="checkbox" checked={completed.includes(i+":"+j)} onChange={e=>{const key=i+":"+j;setCompleted(old=>e.target.checked?[...old,key]:old.filter(k=>k!==key));setNotice("Progresso alterado. Salve para manter as mudanças.");}}/><span>{s.name} · {s.minutes} min</span></label> : <>{s.name} · {s.minutes} min</>}{storageKey && <ChronosSession subject={s.name} minutes={s.minutes}/>}</div>):<p className="text-slate-400">Descanso</p>}</article>)}</div>
     </section>}
   </div>;
 }
