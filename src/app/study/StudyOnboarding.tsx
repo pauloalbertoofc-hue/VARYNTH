@@ -67,7 +67,7 @@ export default function StudyOnboarding() {
       <p className="text-sm text-slate-300">{profile.subjects.length} disciplinas · {profile.minutes.reduce((a,b)=>a+b,0)} min semanais iniciais</p>
       <button type="button" className="mt-3 text-violet-300" onClick={()=>setEditing(true)}>Editar objetivo</button>
     </section>}
-    {!editing && profile && <StudyPlanner key={revision} initialSubjects={profile.subjects.map(name=>({name,weight:2}))} initialMinutes={profile.minutes}/>}
-    <p className="text-sm text-slate-400">O perfil de uma conta identificada é salvo neste navegador. O cronograma gerado ainda não é salvo nem sincronizado entre dispositivos.</p>
+    {!editing && profile && <StudyPlanner key={revision} initialSubjects={profile.subjects.map(name=>({name,weight:2}))} initialMinutes={profile.minutes} storageKey={storageKey ? storageKey.replace(':profile:', ':plan:') : undefined}/>}
+    <p className="text-sm text-slate-400">O perfil de uma conta identificada é salvo neste navegador. Use o botão de salvar para manter o cronograma e o progresso neste navegador. Não há sincronização entre dispositivos.</p>
   </div>;
 }
