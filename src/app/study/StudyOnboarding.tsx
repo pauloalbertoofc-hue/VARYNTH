@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import StudyPlanner from "@/app/cronograma-de-estudos/StudyPlanner";
 
 const goals = ["Faculdade", "Concurso público", "ENEM ou vestibular", "Certificação profissional", "Aprendizado independente"];
@@ -15,14 +15,40 @@ export default function StudyOnboarding() {
   const [editing, setEditing] = useState(true);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
+  const [storageKey,setStorageKey] = useState<string | null>(null);
+  const [ready,setReady] = useState(false);
+  const [notice,setNotice] = useState("");
+  useEffect(()=>{
+    let active=true;
+    void import("next-auth/react").then(({getSession})=>getSession()).then(session=>{
+      if(!active)return;
+      const user=session?.user as {id?:string;email?:string}|undefined;
+      const identity=user?.id || user?.email;
+      if(!identity){setNotice("Sem conta identificada: o perfil ficará apenas nesta sessão.");return;}
+      const key="varynth:study:profile:v1:"+encodeURIComponent(identity);
+      setStorageKey(key);
+      try {
+        const raw=localStorage.getItem(key);
+        if(!raw)return;
+        const p=JSON.parse(raw) as Profile;
+        if(!p || !goals.includes(p.goal) || typeof p.target!=="string" || p.target.length>150 || !Array.isArray(p.subjects) || !p.subjects.length || p.subjects.length>30 || !p.subjects.every(s=>typeof s==="string" && s.trim() && s.length<=100) || !Array.isArray(p.minutes) || p.minutes.length!==7 || !p.minutes.every(n=>Number.isInteger(n)&&n>=0&&n<=720) || !p.minutes.some(n=>n>0)) throw new Error("invalid profile");
+        setGoal(p.goal);setTarget(p.target);setSubjects(p.subjects.join("\n"));setWeekday(p.minutes[0]);setWeekend(p.minutes[5]);setProfile(p);setEditing(false);
+      } catch {setNotice("Não foi possível recuperar o perfil local. Configure novamente.");}
+    }).catch(()=>{if(active)setNotice("Não foi possível identificar a conta. O perfil não será salvo.");}).finally(()=>{if(active)setReady(true);});
+    return ()=>{active=false;};
+  },[]);
+  if(!ready)return <p role="status">Carregando perfil acadêmico…</p>;
   return <div className="space-y-5">
+    {notice && <p role="status" className="text-sm text-slate-300">{notice}</p>
     {editing ? <form className="space-y-4 rounded-2xl border border-violet-500/20 bg-[#15182a] p-5" onSubmit={e=>{
       e.preventDefault();
       const names = [...new Set(subjects.split("\n").map(s=>s.trim()).filter(Boolean))];
       if (!names.length || names.length>30 || names.some(s=>s.length>100) || !(weekday+weekend)) {
         setError("Informe de 1 a 30 disciplinas, com até 100 caracteres cada, e algum tempo disponível."); return;
       }
-      setProfile({goal,target:target.trim(),subjects:names,minutes:[weekday,weekday,weekday,weekday,weekday,weekend,weekend]});
+      const next={goal,target:target.trim(),subjects:names,minutes:[weekday,weekday,weekday,weekday,weekday,weekend,weekend]};
+      setProfile(next);
+      if(storageKey){try{localStorage.setItem(storageKey,JSON.stringify(next));setNotice("Perfil salvo neste navegador.");}catch{setNotice("Não foi possível salvar o perfil neste navegador.");}}
       setRevision(n=>n+1);setEditing(false);setError("");
     }}>
       <h3 className="text-xl font-bold">Configure seu objetivo</h3>
@@ -42,6 +68,6 @@ export default function StudyOnboarding() {
       <button type="button" className="mt-3 text-violet-300" onClick={()=>setEditing(true)}>Editar objetivo</button>
     </section>}
     {!editing && profile && <StudyPlanner key={revision} initialSubjects={profile.subjects.map(name=>({name,weight:2}))} initialMinutes={profile.minutes}/>}
-    <p className="text-sm text-slate-400">Seu perfil e planejamento ficam nesta sessão da página. Ainda não há salvamento na conta.</p>
+    <p className="text-sm text-slate-400">O perfil de uma conta identificada é salvo neste navegador. O cronograma gerado ainda não é salvo nem sincronizado entre dispositivos.</p>
   </div>;
 }
