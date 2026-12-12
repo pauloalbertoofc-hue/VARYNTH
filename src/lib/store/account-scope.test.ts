@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {createAccountStorage,resolveAccountScope} from "./account-scope";
+const data=new Map<string,string>([["varynth_os_chronos","legacy"]]);
+const storage={getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);},removeItem:(k:string)=>{data.delete(k);}};
+assert.equal(resolveAccountScope(undefined),null);
+assert.equal(resolveAccountScope({id:" "}),null);
+assert.throws(()=>createAccountStorage(storage,null));
+const a=createAccountStorage(storage,resolveAccountScope({id:"a-b"}));
+const b=createAccountStorage(storage,resolveAccountScope({id:"a_b"}));
+a.setItem("varynth_os_chronos","A");
+assert.equal(b.getItem("varynth_os_chronos"),null);
+b.setItem("varynth_os_chronos","B");
+assert.equal(a.getItem("varynth_os_chronos"),"A");
+b.removeItem("varynth_os_chronos");
+assert.equal(a.getItem("varynth_os_chronos"),"A");
+assert.equal(storage.getItem("varynth_os_chronos"),"legacy");
+console.log("Account scope tests passed");
