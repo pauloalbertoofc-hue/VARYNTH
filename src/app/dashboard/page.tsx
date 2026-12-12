@@ -107,6 +107,13 @@ export default function DashboardPage() {
           </div>
         </div></>}
 
+        <Link href="/study" className="block rounded-2xl border border-violet-500/30 bg-violet-950/20 p-5 hover:border-violet-400 focus-visible:outline focus-visible:outline-violet-400">
+          <span className="text-xs font-semibold text-violet-300">VARYNTH STUDY</span>
+          <h2 className="mt-1 text-xl font-bold text-white">Organize seus estudos</h2>
+          <p className="mt-2 text-sm text-slate-300">Planejamento semanal, biblioteca, pesquisa e oportunidades em um só lugar.</p>
+          <span className="mt-3 inline-block text-sm font-semibold text-violet-300">Abrir espaço de estudos →</span>
+        </Link>
+
         {/* Real-time OS KPIs */}
         {(preferences.dashboard.metricProjects || preferences.dashboard.metricTasks || preferences.dashboard.metricCompleted || preferences.dashboard.metricVault) && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {preferences.dashboard.metricProjects && <Link
