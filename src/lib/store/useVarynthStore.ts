@@ -283,7 +283,7 @@ export function useVarynthStore() {
       if (!itemToRestore) return null;
 
       const remainingTrash = currentTrash.filter((t) => t.id !== trashId);
-      localStorage.setItem(STORAGE_KEYS.TRASH, JSON.stringify(remainingTrash));
+      // Keep the trash record until the destination write succeeds.
 
       let entity: any = itemToRestore.data;
       let hasConflict = false;
@@ -335,8 +335,11 @@ export function useVarynthStore() {
         case "evento":
           checkAndResolveCollision(STORAGE_KEYS.CHRONOS);
           break;
+        default:
+          return null;
       }
 
+      localStorage.setItem(STORAGE_KEYS.TRASH, JSON.stringify(remainingTrash));
       logActivity(
         "restaurou",
         itemToRestore.entityType,
