@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   title: "Gerador de cronograma de estudos gratuito | VARYNTH",
   description: "Monte um cronograma semanal de estudos com suas disciplinas, prioridades e horários disponíveis, sem cadastro.",
   alternates: { canonical: VARYNTH_PUBLIC_ORIGIN + "/cronograma-de-estudos" },
+  openGraph: { title: "Gerador de cronograma de estudos gratuito | VARYNTH", description: "Monte seu plano semanal por disciplina, prioridade e tempo disponível. Exporte em TXT sem cadastro.", url: VARYNTH_PUBLIC_ORIGIN + "/cronograma-de-estudos", type: "website", locale: "pt_BR", siteName: "VARYNTH" },
+  twitter: { card: "summary", title: "Gerador de cronograma de estudos gratuito | VARYNTH", description: "Monte e exporte seu plano semanal sem cadastro." },
 };
 
 export default function StudySchedulePage() {
@@ -18,10 +20,10 @@ export default function StudySchedulePage() {
         <Link href="/" className="font-black tracking-widest text-violet-300">VARYNTH</Link>
         <Link href="/dashboard" className="text-sm text-violet-200">Acessar plataforma</Link>
       </header>
-      <section className="py-10">
+      <section className="py-6 sm:py-10">
         <p className="text-sm font-semibold text-violet-300">VARYNTH STUDY</p>
         <h1 className="mt-3 text-3xl font-black sm:text-5xl">Gerador de cronograma de estudos</h1>
-        <p className="mt-4 max-w-2xl text-slate-300">Distribua suas disciplinas pela semana de acordo com seu tempo disponível. Gratuito, sem cadastro e sem enviar seus dados a um servidor.</p>
+        <p className="mt-4 max-w-2xl text-slate-300">Distribua suas disciplinas pela semana de acordo com seu tempo disponível. Gratuito, sem cadastro e com processamento das disciplinas e horários no próprio navegador.</p>
       </section>
       <CommercialTracking />
       <StudyPlanner />
