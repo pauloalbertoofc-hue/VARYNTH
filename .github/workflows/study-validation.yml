@@ -23,6 +23,7 @@ jobs:
       - run: npx tsx src/lib/store/account-scope.test.ts
       - run: npx tsx src/lib/store/scoped-collections.test.ts
       - run: npx tsx src/lib/study/progress-history.test.ts
+      - run: npx tsx src/lib/study/history-insights.test.ts
       - run: npm run docs:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
