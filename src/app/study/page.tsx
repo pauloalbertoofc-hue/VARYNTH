@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageLayout } from "@/components/layout/PageLayout";
+import ReviewDeck from "./ReviewDeck";
 import StudyOnboarding from "./StudyOnboarding";
 
 const destinations = [
@@ -24,6 +25,7 @@ export default function StudyPage() {
           <p className="mt-2 text-sm text-slate-300">{item.description}</p>
         </Link>)}
       </section>
+      <ReviewDeck />
       <section aria-labelledby="weekly-planner">
         <h2 id="weekly-planner" className="mb-2 text-2xl font-bold text-white">Planejamento semanal</h2>
         <p className="mb-5 text-sm text-slate-300">Gere, exporte e acompanhe seu plano. Contas identificadas podem salvar e recuperar o progresso neste navegador; a sincronização com a agenda ainda não está disponível.</p>
