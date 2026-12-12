@@ -44,3 +44,27 @@ test("mobile layout has no horizontal overflow", async ({ page }) => {
     await page.screenshot({ path: "test-results/commercial-" + (route === "/" ? "home" : "planner") + ".png", fullPage: true });
   }
 });
+
+test("analytics requires consent and forwards only event names", async ({page})=>{
+  const requests:string[]=[];
+  await page.route("https://www.googletagmanager.com/**",route=>{requests.push(route.request().url());return route.fulfill({contentType:"application/javascript",body:"/* isolated analytics stub */"});});
+  await page.goto("/cronograma-de-estudos");
+  await expect(page.getByRole("button",{name:"Permitir métricas",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Não permitir",exact:true}).click();
+  await page.reload();
+  await expect(page.getByRole("button",{name:"Permitir métricas",exact:true})).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await page.getByRole("button",{name:"Permitir métricas",exact:true}).click();
+  await expect.poll(()=>requests.length).toBeGreaterThan(0);
+  await page.getByRole("textbox",{name:"Disciplina 1",exact:true}).fill("PRIVATE_SUBJECT");
+  await page.getByRole("button",{name:"Gerar cronograma"}).click();
+  const events=await page.evaluate(()=>JSON.stringify((window as Window & {dataLayer?:unknown[]}).dataLayer));
+  expect(events).toContain("study_generated");
+  expect(events).not.toContain("PRIVATE_SUBJECT");
+  await page.getByRole("button",{name:"Desativar métricas"}).click();
+  await expect(page.getByRole("button",{name:"Permitir métricas",exact:true})).toBeVisible();
+  const count=requests.length;
+  await page.reload();
+  await expect(page.getByRole("button",{name:"Permitir métricas",exact:true})).toBeVisible();
+  expect(requests.length).toBe(count);
+});
