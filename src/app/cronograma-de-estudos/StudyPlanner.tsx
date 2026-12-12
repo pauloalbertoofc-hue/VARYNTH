@@ -5,9 +5,9 @@ import { buildWeeklyPlan, type Subject, type Session } from "@/lib/study/weekly-
 const days = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 const field = "w-full rounded-lg border border-white/20 bg-[#111527] p-3 text-white";
 
-export default function StudyPlanner() {
-  const [subjects, setSubjects] = useState<Subject[]>([{name:"",weight:2},{name:"",weight:2}]);
-  const [minutes, setMinutes] = useState([60,60,60,60,60,0,0]);
+export default function StudyPlanner({initialSubjects, initialMinutes}: {initialSubjects?: Subject[]; initialMinutes?: number[]} = {}) {
+  const [subjects, setSubjects] = useState<Subject[]>(initialSubjects ?? [{name:"",weight:2},{name:"",weight:2}]);
+  const [minutes, setMinutes] = useState(initialMinutes ?? [60,60,60,60,60,0,0]);
   const [duration,setDuration] = useState(30);
   const [plan,setPlan] = useState<Session[][] | null>(null);
   const [error,setError] = useState("");
