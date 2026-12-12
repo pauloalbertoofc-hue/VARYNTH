@@ -28,6 +28,7 @@ jobs:
       - run: npx tsx src/lib/study/review.test.ts
       - run: npx tsx src/lib/study/review-analytics.test.ts
       - run: npx tsx src/lib/study/academic-advisor.test.ts
+      - run: npx tsx src/lib/study/knowledge-drafts.test.ts
       - run: npm run docs:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
