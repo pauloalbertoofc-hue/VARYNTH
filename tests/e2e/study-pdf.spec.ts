@@ -1,13 +1,15 @@
 import {test,expect} from "@playwright/test";
 import {encode} from "next-auth/jwt";
 import {studyPdf} from "./fixtures/study-pdf";
-test("PDF page selection preserves source in imported cards",async({page,context})=>{
+test("PDF page selection preserves source in imported cards",async({page,context,baseURL})=>{
  const secret=process.env.NEXTAUTH_SECRET;
  if(!secret)throw Error("Test session secret required");
  const token=await encode({secret,token:{sub:"study-test",name:"Study Test",email:"study-test@example.invalid",role:"admin"}});
- await context.addCookies([{name:"next-auth.session-token",value:token,url:"http://localhost:3000"}]);
+ await context.addCookies([{name:"next-auth.session-token",value:token,url:baseURL??"http://127.0.0.1:3000"}]);
  await page.route("**/api/auth/session",route=>route.fulfill({json:{user:{id:"study-test",name:"Study Test",email:"study-test@example.invalid",role:"admin"},expires:new Date(Date.now()+3600000).toISOString()}}));
  await page.goto("/study");
+ await expect(page).toHaveURL(/\/study\/?$/);
+ await expect(page.getByRole("heading",{name:"Athena Review — Flashcards"})).toBeVisible();
  await page.getByLabel("Importar PDF (até 10 MB)").setInputFiles({name:"fixture.pdf",mimeType:"application/pdf",buffer:studyPdf()});
  await page.getByLabel("Página inicial").fill("2");
  await page.getByLabel("Página final").fill("2");
