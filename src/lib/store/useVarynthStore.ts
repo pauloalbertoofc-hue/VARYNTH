@@ -312,8 +312,8 @@ export function useVarynthStore() {
           checkAndResolveCollision(STORAGE_KEYS.NOTES);
           break;
         case "vault":
-          checkAndResolveCollision(vaultStorageKey || STORAGE_KEYS.VAULT);
-          break;
+          // Shared trash has no verified account provenance.
+          return null;
         case "tese":
           checkAndResolveCollision(STORAGE_KEYS.THESES);
           break;
@@ -650,15 +650,16 @@ export function useVarynthStore() {
   // --- VAULT ---
   const addVaultItem = useCallback(
     (itemData: Omit<VaultItem, "id" | "createdAt" | "updatedAt">, actorType: ActorType = "user") => {
+      if (!vaultStorageKey) throw new Error("Sessão necessária para acessar o Vault.");
       const newItem: VaultItem = {
         ...itemData,
         id: "vault-" + Date.now(),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      const current = JSON.parse(localStorage.getItem(vaultStorageKey || STORAGE_KEYS.VAULT) || "[]");
+      const current = JSON.parse(localStorage.getItem(vaultStorageKey) || "[]");
       const updated = [newItem, ...current];
-      localStorage.setItem(vaultStorageKey || STORAGE_KEYS.VAULT, JSON.stringify(updated));
+      localStorage.setItem(vaultStorageKey, JSON.stringify(updated));
       pushVaultItems(updated);
       logActivity("criou", "vault", newItem.id, newItem.title, actorType);
       triggerStoreUpdate();
@@ -668,31 +669,22 @@ export function useVarynthStore() {
   );
 
   const updateVaultItem = useCallback((id: string, updates: Partial<VaultItem>) => {
-    const current: VaultItem[] = JSON.parse(localStorage.getItem(vaultStorageKey || STORAGE_KEYS.VAULT) || "[]");
+    if (!vaultStorageKey) throw new Error("Sessão necessária para acessar o Vault.");
+    const current: VaultItem[] = JSON.parse(localStorage.getItem(vaultStorageKey) || "[]");
     const updated = current.map((item) =>
       item.id === id ? { ...item, ...updates, updatedAt: new Date().toISOString() } : item
     );
-    localStorage.setItem(vaultStorageKey || STORAGE_KEYS.VAULT, JSON.stringify(updated));
+    localStorage.setItem(vaultStorageKey, JSON.stringify(updated));
     pushVaultItems(updated);
     triggerStoreUpdate();
   }, [vaultStorageKey]);
 
   const deleteVaultItem = useCallback(
     (id: string, actorType: ActorType = "user") => {
-      const current: VaultItem[] = JSON.parse(localStorage.getItem(vaultStorageKey || STORAGE_KEYS.VAULT) || "[]");
-      const target = current.find((item) => item.id === id);
-      if (target) {
-        moveToTrash("vault", target.id, target.title, target, {
-          deletedByType: actorType,
-          originalPath: "/modules/vault",
-        });
-      }
-      const updated = current.filter((item) => item.id !== id);
-      localStorage.setItem(vaultStorageKey || STORAGE_KEYS.VAULT, JSON.stringify(updated));
-      void fetch(`/api/vault/sync?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => undefined);
-      triggerStoreUpdate();
+      if (!vaultStorageKey) throw new Error("Sessão necessária para acessar o Vault.");
+      throw new Error("Exclusão temporariamente indisponível durante a revisão da lixeira privada.");
     },
-    [moveToTrash, vaultStorageKey]
+    [vaultStorageKey]
   );
 
   // --- CHRONOS ---
