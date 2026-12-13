@@ -1,4 +1,4 @@
-export type ReviewCard={id:string;subject:string;question:string;answer:string;stage:number;due:number};
+export type ReviewCard={id:string;subject:string;question:string;answer:string;stage:number;due:number;source?:string};
 export type ReviewRating="again"|"hard"|"good"|"easy";
 const intervals=[1,3,7,14,30,60];
 export function reviewCard(card:ReviewCard,rating:ReviewRating,now:number):ReviewCard{
