@@ -47,6 +47,25 @@ export default function ReviewDeck(){
  const [materialName,setMaterialName]=useState("");
  const [drafts,setDrafts]=useState<KnowledgeDraft[]>([]);
  const [selected,setSelected]=useState<number[]>([]);
+ useEffect(()=>{
+  if(!key)return;
+  let active=true;
+  const verify=async()=>{
+   try{
+    const s=await getSession();
+    if(!active)return;
+    const base=studyStorageKey(s?.user as {id?:string;email?:string}|undefined,"plan");
+    if(base&&base+":review"===key)return;
+   }catch{if(!active)return;}
+   setKey(null);setCards([]);setEvents([]);setBackup(null);setRevealed(null);setEditing(null);
+   setSubject("");setQuestion("");setAnswer("");setSource("");setMaterial("");setMaterialName("");setDrafts([]);setSelected([]);setPdf(null);
+   setNotice("Sessão não confirmada. Recarregue a página para continuar.");
+  };
+  const focus=()=>{void verify();};
+  window.addEventListener("focus",focus);
+  const timer=setInterval(focus,30000);
+  return()=>{active=false;window.removeEventListener("focus",focus);clearInterval(timer);};
+ },[key]);
  const field="w-full rounded-lg border border-white/20 bg-[#111527] p-3";
  return <section className="space-y-4 rounded-xl border border-white/10 bg-[#15182a] p-5">
  <h2 className="text-xl font-bold">Athena Review — Flashcards</h2>
