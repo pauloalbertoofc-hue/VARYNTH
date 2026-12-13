@@ -58,6 +58,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await requireSession(); if (!session) return Response.json({ error: "Autenticação necessária." }, { status: 401 });
   try {
+    const expected = request.headers.get("x-varynth-account");
+    if (expected !== accountScope(session).id) return Response.json({ error: "Conta de sincronização divergente." }, { status: 409 });
     const incoming = ((await request.json() as { items?: VaultItem[] }).items || []).map(migrateVaultItem);
     const scope = accountScope(session);
     const { items: stored, tombstones, keys: accountKeys } = await library(session);
@@ -89,6 +91,8 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const session = await requireSession(); if (!session) return Response.json({ error: "Autenticação necessária." }, { status: 401 });
   try {
+    const expected = request.headers.get("x-varynth-account");
+    if (expected !== accountScope(session).id) return Response.json({ error: "Conta de sincronização divergente." }, { status: 409 });
     const id = new URL(request.url).searchParams.get("id");
     if (!id) return Response.json({ error: "Livro não informado." }, { status: 400 });
     const { items, tombstones, keys: accountKeys } = await library(session);
