@@ -38,3 +38,12 @@ export function mergeReviewCards(existing:ReviewCard[],backup:ReviewBackup):Revi
  if(!preview.canApply)throw Error("A coleção excederia o limite de 1.000 cartões.");
  return [...existing,...preview.additions];
 }
+
+export function mergeReviewEvents(existing:ReviewEvent[],backup:ReviewBackup):ReviewEvent[]{
+ const identity=(e:ReviewEvent)=>JSON.stringify([e.subject,e.rating,e.at]);
+ const counts=new Map<string,number>();
+ for(const e of existing){const k=identity(e);counts.set(k,(counts.get(k)??0)+1);}
+ const additions:ReviewEvent[]=[];
+ for(const e of backup.events){const k=identity(e);const count=counts.get(k)??0;if(count>0)counts.set(k,count-1);else additions.push(e);}
+ return [...existing,...additions].sort((a,b)=>a.at-b.at).slice(-5000);
+}
