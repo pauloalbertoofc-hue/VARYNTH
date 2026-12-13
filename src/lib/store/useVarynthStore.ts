@@ -62,8 +62,8 @@ function triggerStoreUpdate() {
   }
 }
 
-function pushVaultItems(items: VaultItem[]) {
-  void fetch("/api/vault/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items }) }).catch(() => undefined);
+function pushVaultItems(items: VaultItem[], accountKey: string) {
+  void fetch("/api/vault/sync", { method: "POST", headers: { "content-type": "application/json", "x-varynth-account": accountKey }, body: JSON.stringify({ items }) }).catch(() => undefined);
 }
 
 export function useVarynthStore() {
@@ -261,7 +261,7 @@ export function useVarynthStore() {
     const synchronizeVault = async () => {
       try {
         const local = (JSON.parse(localStorage.getItem(vaultStorageKey) || "[]") as VaultItem[]).map(migrateVaultItem);
-        const response = await fetch("/api/vault/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: local }) });
+        const response = await fetch("/api/vault/sync", { method: "POST", headers: { "content-type": "application/json", "x-varynth-account": vaultStorageKey.split(":v2:")[1] }, body: JSON.stringify({ items: local }) });
         if (!response.ok) return;
         const result = await response.json() as { items?: VaultItem[] };
         if (!result.items) return;
@@ -660,7 +660,7 @@ export function useVarynthStore() {
       const current = JSON.parse(localStorage.getItem(vaultStorageKey) || "[]");
       const updated = [newItem, ...current];
       localStorage.setItem(vaultStorageKey, JSON.stringify(updated));
-      pushVaultItems(updated);
+      pushVaultItems(updated, vaultStorageKey.split(":v2:")[1]);
       logActivity("criou", "vault", newItem.id, newItem.title, actorType);
       triggerStoreUpdate();
       return newItem;
@@ -675,7 +675,7 @@ export function useVarynthStore() {
       item.id === id ? { ...item, ...updates, updatedAt: new Date().toISOString() } : item
     );
     localStorage.setItem(vaultStorageKey, JSON.stringify(updated));
-    pushVaultItems(updated);
+    pushVaultItems(updated, vaultStorageKey.split(":v2:")[1]);
     triggerStoreUpdate();
   }, [vaultStorageKey]);
 
