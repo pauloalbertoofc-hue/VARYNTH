@@ -22,6 +22,7 @@ jobs:
       - run: npx tsx src/lib/study/account-storage.test.ts
       - run: npx tsx src/lib/store/account-scope.test.ts
       - run: npx tsx src/lib/store/scoped-collections.test.ts
+      - run: npx tsx src/lib/store/vault-trash.test.ts
       - run: npx tsx src/lib/study/progress-history.test.ts
       - run: npx tsx src/lib/study/history-insights.test.ts
       - run: npx tsx src/lib/study/adaptive-goal.test.ts
