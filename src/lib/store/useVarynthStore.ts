@@ -208,9 +208,8 @@ export function useVarynthStore() {
       });
       if (!vaultStorageKey) return;
       if (localStorage.getItem(vaultStorageKey) === null) {
-        const legacy = (JSON.parse(localStorage.getItem(STORAGE_KEYS.VAULT) || "[]") as VaultItem[]).map(migrateVaultItem);
-        const initial = account?.role === "owner" ? legacy : legacy.filter((item) => !["Diário de Anne Frank", "As 48 Leis do Poder", "A arte da Sedução"].includes(item.title));
-        localStorage.setItem(vaultStorageKey, JSON.stringify(initial));
+        // Never copy unverified shared legacy documents into an account.
+        localStorage.setItem(vaultStorageKey, "[]");
       }
 
       // Run auto purge
