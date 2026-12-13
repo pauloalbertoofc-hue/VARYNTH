@@ -1,0 +1,23 @@
+import {test,expect} from "@playwright/test";
+import {encode} from "next-auth/jwt";
+import {studyPdf} from "./fixtures/study-pdf";
+test("PDF page selection preserves source in imported cards",async({page,context})=>{
+ const secret=process.env.NEXTAUTH_SECRET;
+ if(!secret)throw Error("Test session secret required");
+ const token=await encode({secret,token:{sub:"study-test",name:"Study Test",email:"study-test@example.invalid",role:"admin"}});
+ await context.addCookies([{name:"next-auth.session-token",value:token,url:"http://localhost:3000"}]);
+ await page.route("**/api/auth/session",route=>route.fulfill({json:{user:{id:"study-test",name:"Study Test",email:"study-test@example.invalid",role:"admin"},expires:new Date(Date.now()+3600000).toISOString()}}));
+ await page.goto("/study");
+ await page.getByLabel("Importar PDF (até 10 MB)").setInputFiles({name:"fixture.pdf",mimeType:"application/pdf",buffer:studyPdf()});
+ await page.getByLabel("Página inicial").fill("2");
+ await page.getByLabel("Página final").fill("2");
+ await page.getByRole("button",{name:"Extrair texto do PDF"}).click();
+ await expect(page.getByRole("textbox",{name:"Material de estudo"})).toHaveValue(/\[Página 2\][\s\S]*Competencia: limite da jurisdicao/,{timeout:30000});
+ await page.getByRole("button",{name:"Extrair sugestões"}).click();
+ await page.getByLabel("Disciplina dos cartões selecionados").fill("Direito");
+ await page.getByRole("button",{name:"Selecionar todos",exact:true}).click();
+ await page.getByRole("button",{name:"Importar 1 selecionados"}).click();
+ await expect(page.getByText("1 cartões importados.")).toBeVisible();
+ await page.reload();
+ await expect(page.getByText(/Fonte: fixture.pdf — Página 2/)).toBeVisible();
+});
