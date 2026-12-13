@@ -1,13 +1,15 @@
 import {test,expect} from "@playwright/test";
 import {encode} from "next-auth/jwt";
 import {readFile} from "node:fs/promises";
-test("backup download and repeated restoration preserve one card",async({page,context})=>{
+test("backup download and repeated restoration preserve one card",async({page,context,baseURL})=>{
  const secret=process.env.NEXTAUTH_SECRET;
  if(!secret)throw Error("Test session secret required");
  const token=await encode({secret,token:{sub:"backup-test",role:"admin"}});
- await context.addCookies([{name:"next-auth.session-token",value:token,url:"http://localhost:3000"}]);
+ await context.addCookies([{name:"next-auth.session-token",value:token,url:baseURL??"http://127.0.0.1:3000"}]);
  await page.route("**/api/auth/session",route=>route.fulfill({json:{user:{id:"backup-test",role:"admin"},expires:new Date(Date.now()+3600000).toISOString()}}));
  await page.goto("/study");
+ await expect(page).toHaveURL(/\/study\/?$/);
+ await expect(page.getByRole("heading",{name:"Athena Review — Flashcards"})).toBeVisible();
  const form=page.locator("form").filter({has:page.getByRole("button",{name:"Criar cartão",exact:true})});
  await form.getByLabel("Disciplina",{exact:true}).fill("Direito");
  await form.getByLabel("Pergunta",{exact:true}).fill("Pergunta de backup");
