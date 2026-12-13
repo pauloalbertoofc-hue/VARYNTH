@@ -88,16 +88,17 @@ export function useVarynthStore() {
   const [trashItems, setTrashItems] = useState<TrashItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [account, setAccount] = useState<AccountIdentity>();
-  const vaultStorageKey = account ? `${STORAGE_KEYS.VAULT}:account:${account.key}` : undefined;
+  const vaultStorageKey = account ? `${STORAGE_KEYS.VAULT}:account:v2:${account.key}` : undefined;
 
   useEffect(() => {
     let active = true;
     void import("next-auth/react").then(({ getSession }) => getSession()).then((session) => {
       if (!active) return;
       const user = session?.user as { id?: string; email?: string; name?: string; role?: string } | undefined;
-      const raw = String(user?.id || user?.email || "local-owner").trim().toLowerCase();
-      setAccount({ key: raw.replace(/[^a-z0-9]/g, "_"), ownerId: user?.id?.trim() || "local-owner", name: user?.name?.trim() || "Você", role: user?.role || "owner" });
-    }).catch(() => { if (active) setAccount({ key: "local-owner", ownerId: "local-owner", name: "Paulo", role: "owner" }); });
+      const id = user?.id?.trim();
+      if (!id) { setAccount(undefined); return; }
+      setAccount({ key: encodeURIComponent(id), ownerId: id, name: user?.name?.trim() || "Você", role: user?.role || "client" });
+    }).catch(() => { if (active) setAccount(undefined); });
     return () => { active = false; };
   }, []);
 
