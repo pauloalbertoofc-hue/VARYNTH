@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {prepareVaultExcerpt} from "./vault-material";
+const material={title:"Manual de Direito",author:"Autor",text:"Competência: limite da jurisdição"};
+const result=prepareVaultExcerpt(material,0,material.text.length);
+assert.equal(result.text,material.text);
+assert.equal(result.source,"Manual de Direito — Autor — Trecho de texto: 1–"+material.text.length);
+assert.equal(prepareVaultExcerpt(material,0,11).text,"Competência");
+for(const [start,end] of [[-1,5],[0,0],[1,0],[0,100],[0.5,5]])assert.throws(()=>prepareVaultExcerpt(material,start,end));
+assert.throws(()=>prepareVaultExcerpt({...material,title:" "},0,5));
+assert.throws(()=>prepareVaultExcerpt({...material,text:" ".repeat(10)},0,10));
+assert.throws(()=>prepareVaultExcerpt({...material,text:"a".repeat(30001)},0,30001));
