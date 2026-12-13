@@ -1,15 +1,12 @@
-name: Study validation
+name: Consolidated release validation
 on:
-  push:
-    branches: [product/study-experience]
-  pull_request:
-    branches: [main, product/commercial-landing]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,6 +14,10 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run test:all
+      - run: npm run test:music:complete
+      - run: npm run test:experience
+      - run: npm run test:concurrency
       - run: npm run test:study
       - run: npx tsx src/lib/study/adaptive-plan.test.ts
       - run: npx tsx src/lib/study/account-storage.test.ts
