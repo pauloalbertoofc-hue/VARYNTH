@@ -30,10 +30,12 @@ jobs:
       - run: npx tsx src/lib/study/academic-advisor.test.ts
       - run: npx tsx src/lib/study/knowledge-drafts.test.ts
       - run: npx tsx src/lib/study/pdf-material.test.ts
+      - run: npx tsx src/lib/study/review-export.test.ts
+      - run: npx tsx src/lib/study/review-backup.test.ts
       - run: npm run docs:check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/e2e/commercial.smoke.spec.ts tests/e2e/study-pdf.spec.ts
+      - run: npx playwright test tests/e2e/commercial.smoke.spec.ts tests/e2e/study-pdf.spec.ts tests/e2e/study-backup.spec.ts
         env:
           VARYNTH_AUTH_ENABLED: 'true'
           NEXTAUTH_SECRET: study-ci-test-only-not-production
