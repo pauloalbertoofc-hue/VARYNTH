@@ -1,0 +1,32 @@
+import {test,expect} from "@playwright/test";
+import {encode} from "next-auth/jwt";
+import {readFile} from "node:fs/promises";
+test("backup download and repeated restoration preserve one card",async({page,context})=>{
+ const secret=process.env.NEXTAUTH_SECRET;
+ if(!secret)throw Error("Test session secret required");
+ const token=await encode({secret,token:{sub:"backup-test",role:"admin"}});
+ await context.addCookies([{name:"next-auth.session-token",value:token,url:"http://localhost:3000"}]);
+ await page.route("**/api/auth/session",route=>route.fulfill({json:{user:{id:"backup-test",role:"admin"},expires:new Date(Date.now()+3600000).toISOString()}}));
+ await page.goto("/study");
+ const form=page.locator("form").filter({has:page.getByRole("button",{name:"Criar cartão",exact:true})});
+ await form.getByLabel("Disciplina",{exact:true}).fill("Direito");
+ await form.getByLabel("Pergunta",{exact:true}).fill("Pergunta de backup");
+ await form.getByLabel("Resposta",{exact:true}).fill("Resposta de backup");
+ await form.getByRole("button",{name:"Criar cartão"}).click();
+ await expect(page.getByText("1 de 1 cartões",{exact:true})).toBeVisible();
+ const pending=page.waitForEvent("download");
+ await page.getByRole("button",{name:"Baixar backup completo (.json)"}).click();
+ const download=await pending;
+ const data=await readFile(await download.path());
+ expect(JSON.parse(data.toString()).cards).toHaveLength(1);
+ page.on("dialog",dialog=>dialog.accept());
+ for(let i=0;i<2;i++){
+  await page.getByLabel("Selecionar backup JSON").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:data});
+  await expect(page.getByText("Identificadores coincidentes: 1",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Confirmar restauração"}).click();
+  await expect(page.getByText("Backup restaurado neste navegador.",{exact:true})).toBeVisible();
+  await expect(page.getByText("1 de 1 cartões",{exact:true})).toBeVisible();
+ }
+ await page.reload();
+ await expect(page.getByText("1 de 1 cartões",{exact:true})).toBeVisible();
+});
