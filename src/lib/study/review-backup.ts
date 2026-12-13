@@ -25,3 +25,16 @@ export function parseReviewBackup(raw:string):ReviewBackup{
  });
  return {format:"varynth-review",version:1,exportedAt:b.exportedAt,cards,events};
 }
+
+export function previewReviewMerge(existing:ReviewCard[],backup:ReviewBackup){
+ const ids=new Set(existing.map(c=>c.id));
+ const additions=backup.cards.filter(c=>!ids.has(c.id));
+ const conflicts=backup.cards.length-additions.length;
+ const total=existing.length+additions.length;
+ return {additions,conflicts,total,canApply:total<=1000};
+}
+export function mergeReviewCards(existing:ReviewCard[],backup:ReviewBackup):ReviewCard[]{
+ const preview=previewReviewMerge(existing,backup);
+ if(!preview.canApply)throw Error("A coleção excederia o limite de 1.000 cartões.");
+ return [...existing,...preview.additions];
+}
