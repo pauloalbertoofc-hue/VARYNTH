@@ -6,3 +6,22 @@ export function createReviewBackup(cards:ReviewCard[],events:ReviewEvent[],now=D
  const backup:ReviewBackup={format:"varynth-review",version:1,exportedAt:new Date(now).toISOString(),cards:cards.map(c=>({id:c.id,subject:c.subject,question:c.question,answer:c.answer,stage:c.stage,due:c.due,source:c.source})),events:events.map(e=>({subject:e.subject,rating:e.rating,at:e.at}))};
  return JSON.stringify(backup,null,2);
 }
+
+export function parseReviewBackup(raw:string):ReviewBackup{
+ if(raw.length>15000000)throw Error("Backup acima do limite.");
+ const b=JSON.parse(raw);
+ const validText=(v:unknown,max:number)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
+ const validTime=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=8640000000000000;
+ if(!b||b.format!=="varynth-review"||b.version!==1||typeof b.exportedAt!=="string"||!Number.isFinite(Date.parse(b.exportedAt))||!Array.isArray(b.cards)||b.cards.length>1000||!Array.isArray(b.events)||b.events.length>5000)throw Error("Formato de backup inválido.");
+ const ids=new Set<string>();
+ const cards:ReviewCard[]=b.cards.map((c:ReviewCard)=>{
+  if(!c||!validText(c.id,128)||ids.has(c.id)||!validText(c.subject,100)||!validText(c.question,1000)||!validText(c.answer,4000)||!Number.isInteger(c.stage)||c.stage<0||c.stage>5||!validTime(c.due)||(c.source!==undefined&&(typeof c.source!=="string"||c.source.length>4500)))throw Error("Cartão inválido ou duplicado.");
+  ids.add(c.id);
+  return {id:c.id,subject:c.subject,question:c.question,answer:c.answer,stage:c.stage,due:c.due,source:c.source};
+ });
+ const events:ReviewEvent[]=b.events.map((e:ReviewEvent)=>{
+  if(!e||!validText(e.subject,100)||!["again","hard","good","easy"].includes(e.rating)||!validTime(e.at))throw Error("Histórico inválido.");
+  return {subject:e.subject,rating:e.rating,at:e.at};
+ });
+ return {format:"varynth-review",version:1,exportedAt:b.exportedAt,cards,events};
+}
