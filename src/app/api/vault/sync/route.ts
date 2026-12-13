@@ -5,10 +5,6 @@ import { reconcileVaultOwnerHistory } from "@/lib/knowledge/ownership-history";
 
 export const runtime = "nodejs";
 
-const LEGACY_ITEMS_KEY = "varynth:vault:items:v1";
-const LEGACY_TOMBSTONES_KEY = "varynth:vault:tombstones:v1";
-const OWNER_LEGACY_TITLES = new Set(["diário de anne frank", "as 48 leis do poder", "a arte da sedução"]);
-
 function redisConfig() {
   return {
     url: process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_KV_REST_API_URL,
@@ -33,12 +29,13 @@ async function readJson<T>(key: string, fallback: T): Promise<T> {
 
 function accountScope(session: Awaited<ReturnType<typeof requireSession>>) {
   const user = session?.user as { id?: string; email?: string; role?: string } | undefined;
-  const id = String(user?.id || user?.email || "local-owner").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
-  return { id, isOwner: user?.role === "owner" };
+  const id = user?.id?.trim();
+  if (!id) throw new Error("Identidade de conta necessária.");
+  return { id: encodeURIComponent(id), isOwner: user?.role === "owner" };
 }
 
 function keys(scope: string) {
-  return { items: `varynth:vault:items:v2:${scope}`, tombstones: `varynth:vault:tombstones:v2:${scope}` };
+  return { items: `varynth:vault:items:v3:${scope}`, tombstones: `varynth:vault:tombstones:v3:${scope}` };
 }
 
 async function library(session: Awaited<ReturnType<typeof requireSession>>) {
@@ -48,15 +45,8 @@ async function library(session: Awaited<ReturnType<typeof requireSession>>) {
   const currentTombstones = await readJson<Record<string, string>>(accountKeys.tombstones, {});
   if (typeof currentRaw === "string") return { items: (JSON.parse(currentRaw) as VaultItem[]).map(migrateVaultItem), tombstones: currentTombstones, keys: accountKeys };
 
-  const legacy = await readJson<VaultItem[]>(LEGACY_ITEMS_KEY, []);
-  // The former global library belongs to the owner. A member receives only records
-  // that are not known owner records, preserving independently uploaded material.
-  const migrated = scope.isOwner ? legacy : legacy.filter((item) => !OWNER_LEGACY_TITLES.has(item.title.trim().toLocaleLowerCase()));
-  await Promise.all([
-    redis(["SET", accountKeys.items, JSON.stringify(migrated)]),
-    redis(["SET", accountKeys.tombstones, JSON.stringify(scope.isOwner ? await readJson<Record<string, string>>(LEGACY_TOMBSTONES_KEY, {}) : {})]),
-  ]);
-  return { items: migrated.map(migrateVaultItem), tombstones: currentTombstones, keys: accountKeys };
+  // No automatic migration from collections with unverified ownership.
+  return { items: [] as VaultItem[], tombstones: currentTombstones, keys: accountKeys };
 }
 
 export async function GET() {
